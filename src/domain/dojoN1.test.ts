@@ -192,7 +192,7 @@ describe('N1 star ordering items (S5, n1s)', () => {
     for (const r of st) {
       const id = r['item_id'] ?? '';
       const s = r['sentence_with_4_slots'] ?? '';
-      const slots = s.match(/＿[1-4]＿|★/g) ?? [];
+      const slots: string[] = [...(s.match(/＿[1-4]＿|★/g) ?? [])];
       if (slots.length !== 4 || slots.filter((x) => x === '★').length !== 1) bad.push(`${id} slots`);
       const starSlot = slots.indexOf('★');
       const nums = slots.filter((x) => x !== '★').map((x) => Number(x.replace(/＿/g, '')));
