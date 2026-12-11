@@ -151,8 +151,9 @@ describe('the shipped dataset', () => {
     }
   });
 
-  it('has no N1 rows yet', () => {
-    expect(d.patterns.some((p) => p.level === 'N1')).toBe(false);
+  it('has N1 rows, all in S15', () => {
+    expect(d.patterns.some((p) => p.level === 'N1')).toBe(true);
+    expect(d.patterns.filter((p) => p.level === 'N1').every((p) => p.id.startsWith('n1_'))).toBe(true);
   });
 
   it('names a listed option as the answer of every confusable group', () => {

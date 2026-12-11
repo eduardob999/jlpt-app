@@ -235,6 +235,7 @@ export function buildDataset(txt: string): Dataset {
     if (n && !d.byPat[n]) d.byPat[n] = p;
   };
   R('S1').forEach((r) => addP(r, true));
+  R('S15').forEach((r) => addP(r, true));
   R('S3').forEach((r) => addP(r, true));
   R('S11').forEach((r) => addP(r, false));
   for (const t of T('S8')) (has(t, 'kanji_set') ? d.look : d.homo).push(...t.rows);
@@ -280,6 +281,7 @@ export function buildDataset(txt: string): Dataset {
     'Data sources': d.sources,
   };
   d.counts = {
+    'N1 grammar (S15, unreviewed)': R('S15').length,
     'N2 grammar (S1)': R('S1').length,
     'N3 grammar (S3)': R('S3').length,
     'N5/N4 grammar (S11)': R('S11').length,

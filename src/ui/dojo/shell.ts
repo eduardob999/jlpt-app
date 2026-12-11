@@ -17,7 +17,7 @@ export function SKELETON(nexoHref: string | null): string {
   <nav id="nav"></nav>
 </header>
 <div class="bar"><div>
-  <label>Level <select id="cap"><option value="5">Up to N5</option><option value="4">Up to N4</option><option value="3">Up to N3</option><option value="2" selected>Up to N2</option></select></label>
+  <label>Level <select id="cap"><option value="5">Up to N5</option><option value="4">Up to N4</option><option value="3">Up to N3</option><option value="2" selected>Up to N2</option><option value="1">Up to N1</option></select></label>
   <label><input type="checkbox" id="only"> Only this level</label>
   <label><input type="checkbox" id="miss"> Misses only</label>
   <span class="mute" id="poolinfo"></span>
@@ -29,4 +29,5 @@ export function SKELETON(nexoHref: string | null): string {
 export const CREDITS = `<div class="panel credits" style="margin-top:16px"><h3>Data and credits</h3>
 <p>The grammar dataset was written for this app and is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
 Its N5 to N2 pattern coverage was cross-checked against <a href="https://github.com/evanclan/OpenJLPT">OpenJLPT</a> (CC BY-SA 4.0) and the JLPT Sensei grammar lists; no text was copied from either.
-Other open lists it names are in Tables, Data sources, with their licences.</p></div>`;
+Other open lists it names are in Tables, Data sources, with their licences.</p>
+<p><b>N1 grammar is unreviewed.</b> The N1 rows were generated for this app and have not yet been checked by a second reader. Treat an N1 answer that looks wrong as possibly wrong.</p></div>`;
