@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buildDataset, inCap, list } from './dojo';
 
 /* Schema checks on the N1 vocabulary rows (S7 word formation, S8 homophones and
-   look-alike kanji). Generated content, unreviewed until M7, so these checks keep
+   look-alike kanji). Generated content, reviewed in M7 on 2026-12-11; these checks keep
    a malformed row out of the drills. */
 
 const txt = readFileSync(resolve(import.meta.dirname, '../data/dojo-dataset.md'), 'utf8');
