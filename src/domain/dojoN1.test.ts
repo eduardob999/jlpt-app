@@ -154,3 +154,26 @@ describe('N1 confusable groups (S2, n1g)', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('N1 how-to-tell-apart rows (S13)', () => {
+  const tr = sec('S13').filter((r) => /^n1_/.test(r['a'] ?? '') || /^n1_/.test(r['b'] ?? ''));
+
+  it('exist, resolve both ids, differ, and are not duplicated', () => {
+    expect(tr.length).toBeGreaterThan(0);
+    const bad: string[] = [];
+    const keys = new Set<string>();
+    for (const r of tr) {
+      const a = (r['a'] ?? '').trim();
+      const b = (r['b'] ?? '').trim();
+      const k = [a, b].sort().join('|');
+      if (!d.byId[a] || !d.byId[b]) bad.push(`${k} unknown id`);
+      if (a === b) bad.push(`${k} same id`);
+      if (keys.has(k)) bad.push(`${k} duplicate`);
+      keys.add(k);
+      if ((r['tell'] ?? '').trim().length < 20) bad.push(`${k} tell too short`);
+      if (/—/.test(r['tell'] ?? '')) bad.push(`${k} em dash`);
+      if (d.tell[k] !== r['tell']) bad.push(`${k} not loaded`);
+    }
+    expect(bad).toEqual([]);
+  });
+});

@@ -1720,3 +1720,47 @@ n1g38|n1_to_wa_urahara,n1_wo_yoso_ni,n1_mo_sarukoto_nagara|meaning|とは裏腹�
 n1g39|n1_atte_no,n1_naradewa,n1_ga_saigo|meaning|あっての = Y exists only thanks to X; ならでは needs の before a noun and praises what is unique to X.|お客様＿＿＿商売です。|n1_atte_no|n1_naradewa:needs の before a noun (ならではの) and means "unique to"; n1_ga_saigo:follows the ta-form
 n1g40|n1_nai_made_mo,n1_nai_tomo_kagiranai,n1_nai_mono_demo_nai|meaning|ないまでも = even if not X, at least Y; ないとも限らない = it might happen; ないものでもない = it is not impossible.|毎日とは言わ＿＿＿、週に一度は連絡してほしい。|n1_nai_made_mo|n1_nai_tomo_kagiranai:means "it might happen" and ends a sentence; n1_nai_mono_demo_nai:means "not impossible" and ends a sentence
 ```
+
+### S13 HOW_TO_TELL_APART
+N1 pairs. Generated for this app on 2026-12-11 and not yet reviewed (milestone M7).
+```
+a|b|tell
+n1_ga_hayai_ka|n1_nari|Both mean "the instant X, Y". なり needs the same subject in both clauses and describes someone else's sudden act (帰るなり部屋に閉じこもった); が早いか allows two subjects (ベルが鳴るが早いか生徒が飛び出した).
+n1_ga_hayai_ka|n2_totan|とたん takes the ta-form and the second event is unplanned (立ったとたん倒れた); が早いか takes the dictionary form too and the second act is often deliberate and quick.
+n1_sobakara|n2_totan|とたん is one event; そばから repeats: every time X is done it is undone at once (覚えたそばから忘れる).
+n1_wo_kagiri_ni|n1_wo_kawakiri_ni|を限りに marks the last time, after which something stops (今日を限りに禁煙); を皮切りに marks the first of a series that then spreads (東京を皮切りに全国で).
+n1_wo_kagiri_ni|n1_wo_motte|Both can mark an end. をもって is the formal announcement word (本日をもって閉店) and can also mean "by means of"; を限りに stresses a personal decision to stop after this point.
+n1_ni_sakigakete|n1_wo_kawakiri_ni|に先駆けて = before X, ahead of others (一般公開に先駆けて); を皮切りに = X itself is the first event and others follow.
+n1_toatte|n1_tomo_naruto|とあって explains a one-off scene that was observed (セールとあって混んでいた); ともなると states what is generally true once a level is reached (社長ともなると忙しい).
+n1_kiwamarinai|n1_no_kiwami|極まりない follows a na-adjective for something extreme and usually bad (失礼極まりない); の極み follows a noun, often a feeling or state (贅沢の極み・疲労の極み).
+n1_no_itari|n1_no_kiwami|の至り sticks to a few set nouns (光栄の至り・恐縮の至り・若気の至り); の極み is freer and names the peak of a state.
+n1_wo_kinjienai|n1_te_yamanai|を禁じ得ない: a feeling rises that one cannot hold back (同情を禁じ得ない), after a noun; てやまない: a lasting wish or feeling of one's own (願ってやまない), after the te-form.
+n1_ni_wa_ataranai|n1_ni_wa_oyobanai|には当たらない: the reaction is not justified (驚くには当たらない, 非難するには当たらない); には及ばない: the action is unnecessary, often polite (お越しいただくには及びません).
+n1_ni_taeru|n1_ni_tariru|に堪える: stands up to (鑑賞に堪える・使用に堪える); に足る: deserves, is enough for (信頼に足る・尊敬するに足る).
+n1_dani|n1_sura|すら = even, after a noun (名前すら書けない); だに is written and fixed: after 想像する・考える・聞く, or in 微動だにしない and 夢にだに.
+n1_sura|n1_taritomo|すら = even this basic thing; たりとも follows one plus a counter with a negative (一円たりとも無駄にしない).
+n1_wa_oroka|n1_mo_sarukoto_nagara|はおろか: X goes without saying, and the sentence is usually negative or extreme (漢字はおろかひらがなも書けない); もさることながら praises X and adds Y (味もさることながら量も多い).
+n1_wa_oroka|n1_nominarazu|のみならず is a neutral written "not only... but also"; はおろか puts X as obvious and Y as the striking case, usually negative.
+n1_wo_yoso_ni|n1_wo_monotomosezu|をよそに ignores other people's worry or a situation, often with criticism (親の心配をよそに); をものともせず overcomes a hardship, with admiration (嵐をものともせず).
+n1_wo_monotomosezu|n1_wo_oshite|をものともせず treats the hardship as nothing; をおして knowingly pushes on despite it (病をおして出席した), with effort.
+n1_wo_ii_koto_ni|n1_ni_kakotsukete|をいいことに exploits a situation that happens to favour one (留守をいいことに); にかこつけて uses something as a pretext to justify one's act (出張にかこつけて観光する).
+n1_ga_saigo|n1_you_mono_nara|が最後 (ta-form): once X happens, a bad result is certain; ようものなら (volitional): if X should happen, something terrible follows, a warning about a hypothesis.
+n1_to_omoikiya|n1_to_bakari_ni|と思いきや: I thought X, but the opposite happened; とばかりに: acting as if saying X (待ってましたとばかりに).
+n1_to_bakari_ni|n1_n_bakari|とばかりに follows a quote or plain form (今だとばかりに); んばかりに follows the nai-stem (泣き出さんばかりに) and means "almost".
+n1_to_kitara|n1_tomo_aroo|ときたら complains about someone or something close (うちの犬ときたら); ともあろう sits before 者・人 and says someone of that standing should know better.
+n1_tomo_aroo|n1_taru_mono|ともあろう criticises a lapse (教師ともあろう者が); たるもの states the duty of the role (教師たるもの、手本であるべきだ).
+n1_made_da|n1_ba_sore_made_da|までだ (dictionary form): if so, I will simply do X; ばそれまでだ (ba-form): if X happens, it is all over.
+n1_kirai_ga_aru|n1_shimatsu_da|きらいがある is a standing bad tendency (悲観的に考えるきらいがある); 始末だ is the bad end of a series of events (ついに家出する始末だ).
+n1_beku|n1_n_ga_tame|Both mean "in order to". べく follows the dictionary form (する becomes するべく or すべく); んがため follows the nai-stem (勝たんがため) and is even stiffer.
+n1_beku|n1_beku_shite|べく = in order to; べくして = as was bound to (起こるべくして起こった).
+n1_meku|n1_jimiru|めく = showing signs of, neutral (春めく・皮肉めく); じみる = looking like something unwelcome (子どもじみる・所帯じみる).
+n1_zukume|n3_darake|ずくめ = nothing but, often chosen or good (黒ずくめ・いいことずくめ); だらけ = covered or full of something unwanted (泥だらけ・ミスだらけ).
+n1_gurumi|n1_zukume|ぐるみ = the whole group together (家族ぐるみ); ずくめ = filled with nothing but one thing.
+n1_tekkiri|n1_yomoya|てっきり: I was sure of X, and it was wrong (てっきり休みだと思っていた); よもや + negative: I never imagined X (よもや負けるとは思わなかった).
+n1_aete|n1_onozuto|あえて: deliberately, against difficulty or expectation; おのずと: naturally, without effort.
+n1_ni_hikikae|n1_to_wa_urahara|に引き換え contrasts two different people or things (兄に引き換え弟は); とは裏腹に contrasts words, looks or hopes with reality (言葉とは裏腹に).
+n1_to_iedomo|n1_tote|Both mean "even X". といえども is formal and wide (大臣といえども); とて is literary and often in とて例外ではない or 私とて.
+n1_nai_made_mo|n1_nai_tomo_kagiranai|ないまでも: even if not X, at least Y (毎日とは言わないまでも); ないとも限らない: it might happen, so be careful.
+n1_sobireru|n1_sokoneru|そびれる: missed the chance to do it (言いそびれる); そこねる can also mean failing at it or spoiling it (機嫌をそこねる・書きそこねる).
+n1_hazumi_de|n1_hyoushi_ni|Both are "in the moment of". 拍子に is the physical instant (転んだ拍子に); はずみで also covers momentum or impulse (話のはずみで).
+```
