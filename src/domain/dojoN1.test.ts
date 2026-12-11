@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildDataset, list, parseDataset } from './dojo';
+import { buildDataset, list, normDim, parseDataset } from './dojo';
 
 /* Schema checks on every N1 grammar row (section S15). The rows are generated
    content, so these checks are what keeps a malformed row out of the drills. */
@@ -204,6 +204,34 @@ describe('N1 star ordering items (S5, n1s)', () => {
       const chunks = ['a', 'b', 'c', 'd'].map((k) => r['chunk_' + k]);
       if (new Set(chunks).size !== 4) bad.push(`${id} duplicate chunk`);
       if (d.byId[(r['key_pattern_id'] ?? '').trim()]?.level !== 'N1') bad.push(`${id} key pattern`);
+      if (/—/.test(Object.values(r).join(''))) bad.push(`${id} em dash`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('N1 error hunt items (S6, n1e)', () => {
+  const er = sec('S6').filter((r) => /^n1e/.test(r['item_id'] ?? ''));
+  const DIMS = ['connection', 'formality', 'polarity', 'main_clause', 'subject', 'tense', 'particle'];
+
+  it('exist with unique ids', () => {
+    expect(er.length).toBeGreaterThan(0);
+    const ids = er.map((r) => r['item_id']);
+    expect(ids.length).toBe(new Set(ids).size);
+  });
+
+  it('contain the wrong part exactly once, fix it with a different part, and name a known dimension and pattern', () => {
+    const bad: string[] = [];
+    for (const r of er) {
+      const id = r['item_id'] ?? '';
+      const s = r['wrong_sentence'] ?? '';
+      const w = r['wrong_part'] ?? '';
+      const c = r['corrected_part'] ?? '';
+      if (!w || s.split(w).length !== 2) bad.push(`${id} wrong part not found once`);
+      if (!c || c === w) bad.push(`${id} corrected part`);
+      if (!DIMS.includes(normDim(r['violated_dimension']))) bad.push(`${id} dimension`);
+      if (d.byId[(r['pattern_id'] ?? '').trim()]?.level !== 'N1') bad.push(`${id} pattern`);
+      if (!(r['explanation'] ?? '').trim()) bad.push(`${id} explanation`);
       if (/—/.test(Object.values(r).join(''))) bad.push(`${id} em dash`);
     }
     expect(bad).toEqual([]);

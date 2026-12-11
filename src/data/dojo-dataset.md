@@ -1795,3 +1795,32 @@ n1s23|もし＿1＿ ＿2＿ ★ ＿4＿恐ろしい。|考える|あの地震が
 n1s24|彼は＿1＿ ＿2＿ ★ ＿4＿ある。|聞かない|きらいが|人の|意見を|C-D-A-B|A|n1_kirai_ga_aru|人の意見を聞かない is the clause; きらいがある closes it.
 n1s25|弟は遊んでばかりで、＿1＿ ＿2＿ ★ ＿4＿だ。|始末|大学を|留年|する|B-C-D-A|D|n1_shimatsu_da|大学を留年する is the clause; 始末だ closes it.
 ```
+
+### S6 ERROR_HUNT
+N1 items. Generated for this app on 2026-12-11 and not yet reviewed (milestone M7).
+```
+item_id|wrong_sentence|wrong_part|corrected_part|violated_dimension|explanation|pattern_id
+n1e01|彼女は今にも泣き出すんばかりの顔をしていた。|泣き出すんばかり|泣き出さんばかり|connection|んばかり follows the nai-stem: 泣き出さ + んばかり.|n1_n_bakari
+n1e02|勝つんがため、彼はどんなつらい練習にも耐えた。|勝つんがため|勝たんがため|connection|んがため follows the nai-stem: 勝た + んがため.|n1_n_ga_tame
+n1e03|彼の態度は失礼な極まりない。|失礼な極まりない|失礼極まりない|connection|極まりない follows the na-adjective stem directly, without な.|n1_kiwamarinai
+n1e04|彼は周囲の応援をものともせず、最後まで走り抜いた。|周囲の応援|激しい雨|polarity|をものともせず needs a hardship to overcome, and support is not one.|n1_wo_monotomosezu
+n1e05|彼女は何事にも真剣に取り組むきらいがある。|何事にも真剣に取り組む|何事も悲観的に考える|polarity|きらいがある is for an unwelcome tendency, not a good habit.|n1_kirai_ga_aru
+n1e06|今日は晴れると思いきや、予報通りよく晴れた。|予報通りよく晴れた|午後から大雨になった|main_clause|と思いきや needs a result against the expectation.|n1_to_omoikiya
+n1e07|家に着くなり、電話してください。|着くなり|着いたらすぐ|main_clause|なり reports what someone did right after; it cannot lead into a request.|n1_nari
+n1e08|駅に着くが早いか、ご連絡します。|着くが早いか|着き次第|main_clause|が早いか reports a past fact; a promise needs 次第.|n1_ga_hayai_ka
+n1e09|彼に秘密を話すが最後、町中に知れ渡る。|話すが最後|話したが最後|connection|が最後 follows the ta-form.|n1_ga_saigo
+n1e10|親の心配によそに、息子は毎晩遊び歩いている。|心配によそに|心配をよそに|particle|よそに takes を: N をよそに.|n1_wo_yoso_ni
+n1e11|事実を即して判断しなければならない。|事実を即して|事実に即して|particle|即して takes に: N に即して.|n1_ni_sokushite
+n1e12|被害者の話を聞いて、同情が禁じ得ない。|同情が禁じ得ない|同情を禁じ得ない|particle|禁じ得ない takes を: N を禁じ得ない.|n1_wo_kinjienai
+n1e13|一般発売を先駆けて、会員向けの先行販売が行われる。|一般発売を先駆けて|一般発売に先駆けて|particle|先駆けて takes に: N に先駆けて.|n1_ni_sakigakete
+n1e14|東京公演に皮切りに、全国ツアーが始まる。|東京公演に皮切りに|東京公演を皮切りに|particle|皮切りに takes を: N を皮切りに.|n1_wo_kawakiri_ni
+n1e15|友だちに「明日は遅れるべからずね」と言った。|遅れるべからずね|遅れないでね|formality|べからず is a stiff written prohibition for notices and rules, not for talk with friends.|n1_bekarazu
+n1e16|てっきり今日は休みだと思う。|思う|思っていた|tense|てっきり looks back on a belief that turned out wrong, so it needs 思っていた.|n1_tekkiri
+n1e17|彼が約束を守るためしがない。|守るためしがない|守ったためしがない|connection|ためしがない follows the ta-form.|n1_tameshi_ga_nai
+n1e18|よもや彼が優勝するとは思っていた。|思っていた|思わなかった|polarity|よもや needs a negative: I never imagined.|n1_yomoya
+n1e19|一人暮らしを始めた頃は、さぞ寂しかった。|さぞ寂しかった|さぞ寂しかったでしょう|main_clause|さぞ imagines someone else's feelings and needs でしょう or だろう.|n1_sazo
+n1e20|皆様のご健康を心より願いやみません。|願いやみません|願ってやみません|connection|てやまない follows the te-form.|n1_te_yamanai
+n1e21|この店は二千円で食べる放題だ。|食べる放題|食べ放題|connection|放題 follows the masu-stem: 食べ放題.|n1_houdai
+n1e22|好天に相まって、行楽地は大勢の人でにぎわった。|好天に相まって|好天と相まって|particle|相まって takes と: N と相まって.|n1_to_aimatte
+n1e23|彼は毎日努力して、ついに優勝する始末だ。|ついに優勝する始末だ|ついに優勝を果たした|polarity|始末だ is for a bad end that a series of events led to.|n1_shimatsu_da
+```
