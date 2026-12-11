@@ -1,11 +1,33 @@
 /**
  * Dojo progress and an optional dataset of his own, both in localStorage
- * (`jlpt:dojo`, `jlpt:dojo-data`). Firestore sync is milestone M2.
+ * (`jlpt:dojo`, `jlpt:dojo-data`). localStorage is always the working copy,
+ * so drills run signed out and offline; when signed in, dojoSync.ts merges it
+ * with `users/{uid}/jlptDojo/progress`.
  */
 import { reviveState, type DojoState } from '../domain/dojo';
 
 const KEY = 'jlpt:dojo';
 const DATA_KEY = 'jlpt:dojo-data';
+
+/** Fired on window after progress changed from outside the Dojo (a sync merge or an import). */
+export const DOJO_MERGED_EVENT = 'jlpt:dojo-merged';
+
+/** Where progress is kept: this device only, or merged with the account. */
+export type DojoSyncStatus = 'device' | 'waiting' | 'pending' | 'synced';
+let syncStatus: DojoSyncStatus = 'device';
+export const dojoSyncStatus = (): DojoSyncStatus => syncStatus;
+export function setDojoSyncStatus(s: DojoSyncStatus): void {
+  syncStatus = s;
+}
+
+type Listener = (s: DojoState) => void;
+const listeners = new Set<Listener>();
+
+/** Called after every local save; the sync uses it to schedule a write. */
+export function onDojoSaved(fn: Listener): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
 
 export function loadDojoState(): DojoState {
   try {
@@ -22,6 +44,17 @@ export function saveDojoState(s: DojoState): void {
   } catch {
     // storage full or blocked: progress stays in memory for this visit
   }
+  for (const fn of listeners) fn(s);
+}
+
+/** Stores progress merged from elsewhere and tells the running Dojo to reload it. */
+export function replaceDojoState(s: DojoState): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    // as above
+  }
+  window.dispatchEvent(new CustomEvent(DOJO_MERGED_EVENT));
 }
 
 export function loadCustomDataset(): string | null {

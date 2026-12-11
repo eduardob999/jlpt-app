@@ -27,8 +27,9 @@ export function App() {
     return watchAuthState(setUser);
   }, []);
 
-  // The Dojo needs no account: its data ships with the app and progress stays on the device.
-  if (route.name === 'dojo') return <DojoScreen />;
+  // The Dojo needs no account: its data ships with the app and progress lives on the
+  // device; signed in, it also merges with the account (storage/dojoSync.ts).
+  if (route.name === 'dojo') return <DojoScreen uid={isFirebaseConfigured ? user?.uid ?? null : null} />;
   if (!isFirebaseConfigured) {
     return (
       <main className="gate">

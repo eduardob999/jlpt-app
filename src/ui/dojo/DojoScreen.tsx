@@ -6,7 +6,7 @@ import './dojo.css';
  * The Dojo: the dataset is a separate precached chunk, loaded once.
  * `view` pins one view, for the preview harness.
  */
-export function DojoScreen({ view }: { view?: string }) {
+export function DojoScreen({ view, uid }: { view?: string; uid?: string | null }) {
   const host = useRef<HTMLDivElement>(null);
   const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -20,6 +20,21 @@ export function DojoScreen({ view }: { view?: string }) {
       live = false;
     };
   }, []);
+
+  // Signed in: merge progress with the account. Loaded lazily so signed-out
+  // and preview runs never touch Firestore.
+  useEffect(() => {
+    if (!uid) return;
+    let stop: (() => void) | null = null;
+    let live = true;
+    void import('../../storage/dojoSync').then((m) => {
+      if (live) stop = m.startDojoSync(uid);
+    });
+    return () => {
+      live = false;
+      stop?.();
+    };
+  }, [uid]);
 
   useEffect(() => {
     if (text === null || !host.current) return;

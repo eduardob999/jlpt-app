@@ -6,7 +6,8 @@
  * filter) live in src/domain/dojo.ts; storage is src/storage/dojo.ts.
  */
 import { buildDataset, dayKey, inCap as domainInCap, isMissed, list, nn, norm, normDim, recordAnswer, uniq } from '../../domain/dojo';
-import { clearCustomDataset, loadCustomDataset, loadDojoState, saveCustomDataset, saveDojoState } from '../../storage/dojo';
+import { DOJO_MERGED_EVENT, clearCustomDataset, dojoSyncStatus, loadCustomDataset, loadDojoState, saveCustomDataset, saveDojoState } from '../../storage/dojo';
+import { countProgress, mergeStates, parseProgress } from '../../domain/dojoMerge';
 import { cameFromNexo } from '../../eco/BackToNexo';
 import { ECO_APPS } from '../../eco/contract';
 import { CREDITS, SKELETON, dojoView, isDojoHash } from './shell';
@@ -36,6 +37,10 @@ const SUPER={'plain-form':['V-plain','V-dict','V-ta','V-nai','i-adj','na-adj+だ
 let S=loadDojoState();
 const save=()=>{S.t=Date.now();saveDojoState(S)};
 const today=()=>dayKey(Date.now());
+let CUR='';
+const SYNC={device:'Kept on this device only; sign in from Workbooks to keep it in your account too.',waiting:'Signed in; reaching your account.',pending:'Signed in; saving to your account.',synced:'Saved to your account.'};
+/* Progress merged in by the account sync: reload it, refresh what shows counts. */
+window.addEventListener(DOJO_MERGED_EVENT,()=>{S=loadDojoState();hdr();if(CUR==='data')viewData()},{signal:abortSig});
 
 let D=null;
 const build=buildDataset;
@@ -470,7 +475,16 @@ function viewData(){Q=null;const custom=!!loadCustomDataset();
   main.innerHTML=head('data')+`<div class="grid2"><div class="panel"><h3>Loaded ${custom?'(your file)':'(built in)'}</h3>${D?`<table><tbody>${Object.entries(D.counts).map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:right">${esc(v)}</td></tr>`).join('')}</tbody></table>`:'<p>No dataset loaded yet.</p>'}
    ${custom?'<div class="acts"><button class="btn" id="builtin">Use built-in dataset</button></div>':''}</div>
    <div class="panel"><h3>Load a dataset</h3><label class="drop" id="drop">Drop a dataset <b>.md</b> file here, or tap to choose<br><input type="file" id="file" accept=".md,.txt,text/*" style="margin-top:10px"></label><p class="mute" id="dmsg"></p>
-   <h3 style="margin-top:18px">Progress</h3><p class="mute">${Object.keys(S.items).length} items tracked.</p><button class="btn" id="reset">Reset progress</button></div></div>${CREDITS}`;
+   <h3 style="margin-top:18px">Progress</h3><p class="mute">${Object.keys(S.items).length} items tracked. ${SYNC[dojoSyncStatus()]}</p><button class="btn" id="reset">Reset progress</button></div>
+   <div class="panel"><h3>Import progress</h3><p class="mute">Merges progress from another copy of the Dojo (its JSON). Nothing already here is lowered.</p>
+   <label class="drop">Choose a progress <b>.json</b> file<br><input type="file" id="pfile" accept=".json,application/json,text/*" style="margin-top:10px"></label>
+   <textarea id="ptext" rows="3" placeholder="or paste the JSON here" style="width:100%;margin-top:10px;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit"></textarea>
+   <div class="acts"><button class="btn pri" id="pimp">Import</button></div><p id="pmsg" aria-live="polite"></p></div></div>${CREDITS}`;
+  const imp=t=>{const inc=parseProgress(t),m=$('#pmsg');if(!inc){m.textContent='That is not Dojo progress. Expected JSON with an "items" object, or a document with "state".';return}
+    const b=countProgress(S),f=countProgress(inc);S=mergeStates(S,inc);save();hdr();const a=countProgress(S);
+    viewData();$('#pmsg').innerHTML=`Imported. Before: <b>${b.items}</b> items, ${b.answers} answers. File: <b>${f.items}</b> items, ${f.answers} answers. Now: <b>${a.items}</b> items, ${a.answers} answers.`};
+  $('#pfile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp)};
+  $('#pimp').onclick=()=>{const t=$('#ptext').value.trim();if(t)imp(t);else $('#pmsg').textContent='Paste the JSON or choose a file first.'};
   const load=t=>{const d=build(t);if(!d.patterns.length){$('#dmsg').textContent='No grammar rows found in that file. Is it the right one?';return}
     D=d;if(!saveCustomDataset(t))$('#dmsg').textContent='Loaded for this visit only (storage full or blocked).';hdr();viewData()};
   $('#file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(load)};
@@ -482,7 +496,7 @@ function viewData(){Q=null;const custom=!!loadCustomDataset();
 const RUN={mix:viewMix,duel:()=>drill('duel',genDuel),sieve:()=>drill('sieve',genSieve),connect:()=>drill('connect',genConnect),errors:()=>drill('errors',genError),
   star:viewStar,sort:viewSort,ladder:viewLadder,exam:viewExam,vocab:viewVocab,map:viewMap,diff:viewDiff,rules:viewRules,tables:viewTables,radar:viewRadar,panic:viewPanic,data:viewData};
 function route(){clearInterval(TM);Q=null;KEY=null;NEXT=null;MIXING=false;closeOv();if(!pinned&&!isDojoHash(location.hash))return;let r=pinned||dojoView(location.hash);if(!RUN[r])r=D?'mix':'data';if(!D&&r!=='data')r='data';
-  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));RUN[r]();window.scrollTo(0,0)}
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));CUR=r;RUN[r]();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route,{signal:abortSig});
 root.addEventListener('click',e=>{const t=e.target;
   const a=t.closest('.opt[data-a]');if(a&&Q&&!done){answer(+a.dataset.a);return}
