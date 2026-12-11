@@ -1,0 +1,15 @@
+node_modules/
+dist/
+src/firebaseConfig.ts
+.env
+.env.local
+.env.*.local
+# Copied from node_modules by scripts/copy-pdfjs.mjs before dev and build.
+public/pdfjs/
+# Screenshots from npm run ui.
+.ui/
+# Never commit study data: the CLI's CSVs and what the import script prints.
+*.csv
+legacy*.json
+*.log
+.DS_Store
