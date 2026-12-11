@@ -177,3 +177,35 @@ describe('N1 how-to-tell-apart rows (S13)', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('N1 star ordering items (S5, n1s)', () => {
+  const st = sec('S5').filter((r) => /^n1s/.test(r['item_id'] ?? ''));
+
+  it('exist with unique ids', () => {
+    expect(st.length).toBeGreaterThan(0);
+    const ids = st.map((r) => r['item_id']);
+    expect(ids.length).toBe(new Set(ids).size);
+  });
+
+  it('have four slots and one star, a permutation order, and the star answer at the star slot', () => {
+    const bad: string[] = [];
+    for (const r of st) {
+      const id = r['item_id'] ?? '';
+      const s = r['sentence_with_4_slots'] ?? '';
+      const slots = s.match(/＿[1-4]＿|★/g) ?? [];
+      if (slots.length !== 4 || slots.filter((x) => x === '★').length !== 1) bad.push(`${id} slots`);
+      const starSlot = slots.indexOf('★');
+      const nums = slots.filter((x) => x !== '★').map((x) => Number(x.replace(/＿/g, '')));
+      if (nums.join() !== [1, 2, 3, 4].filter((n) => n !== starSlot + 1).join()) bad.push(`${id} slot numbers`);
+      const ord = (r['correct_order'] ?? '').split('-');
+      if ([...ord].sort().join('') !== 'ABCD') bad.push(`${id} order not a permutation`);
+      if (ord[starSlot] !== (r['star_answer'] ?? '').trim()) bad.push(`${id} star answer`);
+      for (const k of ['chunk_a', 'chunk_b', 'chunk_c', 'chunk_d', 'hint']) if (!(r[k] ?? '').trim()) bad.push(`${id} ${k}`);
+      const chunks = ['a', 'b', 'c', 'd'].map((k) => r['chunk_' + k]);
+      if (new Set(chunks).size !== 4) bad.push(`${id} duplicate chunk`);
+      if (d.byId[(r['key_pattern_id'] ?? '').trim()]?.level !== 'N1') bad.push(`${id} key pattern`);
+      if (/—/.test(Object.values(r).join(''))) bad.push(`${id} em dash`);
+    }
+    expect(bad).toEqual([]);
+  });
+});

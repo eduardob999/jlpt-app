@@ -212,7 +212,8 @@ function parseStar(s){const re=/[＿_]*★[＿_]*|[＿_]+[0-9０-９]?[＿_]*/g;
 const orderOf=it=>String(it.correct_order||'').toUpperCase().replace(/[^A-D]/g,'').split('').map(c=>c.charCodeAt(0)-65);
 function starSentence(it,fill){const ps=parseStar(it.sentence_with_4_slots||'');if(!ps)return esc(it.sentence_with_4_slots);
   return ps.parts.map(x=>x.t!=null?esc(x.t):`<span class="slot ${x.slot===ps.star?'star':''}">${fill?esc(fill[x.slot]||''):''}</span>`).join('')}
-function genStarMCQ(){const it=wpick(D.star.filter(s=>orderOf(s).length===4),s=>'st:'+s.item_id);if(!it)return null;const ch=chunksOf(it),ord=orderOf(it);
+const starIn=s=>{const p=D.res(s.key_pattern_id||'');return!p||inCap(p.level)};
+function genStarMCQ(){const it=wpick(D.star.filter(s=>orderOf(s).length===4&&starIn(s)),s=>'st:'+s.item_id);if(!it)return null;const ch=chunksOf(it),ord=orderOf(it);
   const ans='ABCD'.indexOf(String(it.star_answer||'').trim().toUpperCase().charAt(0));const filled=ord.map(i=>ch[i]);
   return{mode:'star',keys:['st:'+it.item_id],dim:'order',meta:'★ ordering · which chunk lands on ★?',promptHTML:`<div class="slots jp">${starSentence(it)}</div>`,
     ask:'Order the four chunks in your head. Which one goes in the ★ slot?',opts:ch.map((c,i)=>({id:i,label:'ABCD'[i]+'  '+c})),ans:ans<0?0:ans,
@@ -290,7 +291,7 @@ function viewVocab(){main.innerHTML=head('vocab')+`<div class="chips" id="vs">${
   const go=()=>{const q=genVocab();if(!q){Q=null;$('#host').innerHTML=emptyMsg;return}mcq(q,$('#host'))};NEXT=go;go();sessShow('vocab')}
 
 function viewStar(mix){Q=null;if(!mix)main.innerHTML=head('star')+'<div id="host"></div>';
-  const go=()=>{const items=D.star.filter(s=>parseStar(s.sentence_with_4_slots||'')&&orderOf(s).length===4);
+  const go=()=>{const items=D.star.filter(s=>parseStar(s.sentence_with_4_slots||'')&&orderOf(s).length===4&&starIn(s));
     let it=null;const r=retry.star2||(retry.star2=[]);r.forEach(x=>x.due--);const ri=r.findIndex(x=>x.due<=0);it=ri>=0?r.splice(ri,1)[0].q:wpick(items,s=>'st:'+s.item_id);
     if(!it){if(mix)return false;$('#host').innerHTML=emptyMsg;return}
     const ch=chunksOf(it),ord=orderOf(it),ps=parseStar(it.sentence_with_4_slots);let fill=[null,null,null,null],fin=false;

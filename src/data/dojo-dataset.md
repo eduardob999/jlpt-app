@@ -1764,3 +1764,34 @@ n1_nai_made_mo|n1_nai_tomo_kagiranai|ないまでも: even if not X, at least Y 
 n1_sobireru|n1_sokoneru|そびれる: missed the chance to do it (言いそびれる); そこねる can also mean failing at it or spoiling it (機嫌をそこねる・書きそこねる).
 n1_hazumi_de|n1_hyoushi_ni|Both are "in the moment of". 拍子に is the physical instant (転んだ拍子に); はずみで also covers momentum or impulse (話のはずみで).
 ```
+
+### S5 STAR_ORDERING
+N1 items. Generated for this app on 2026-12-11 and not yet reviewed (milestone M7).
+```
+item_id|sentence_with_4_slots|chunk_A|chunk_B|chunk_C|chunk_D|correct_order|star_answer|key_pattern_id|hint
+n1s01|息子は＿1＿ ＿2＿ ★ ＿4＿遊びに出かけた。|置く|帰ってきて|かばんを|が早いか|B-C-A-D|A|n1_ga_hayai_ka|が早いか follows the dictionary form 置く; かばんを is the object of 置く.
+n1s02|父は私の＿1＿ ★ ＿3＿ ＿4＿しまった。|部屋に|なり|顔を見る|こもって|C-B-A-D|B|n1_nari|私の needs 顔; なり follows the dictionary form 見る; こもって leads into しまった.
+n1s03|年のせいか、新しい単語を＿1＿ ＿2＿ ★ ＿4＿。|忘れて|そばから|覚えた|しまう|C-B-A-D|A|n1_sobakara|単語を needs a verb: 覚えた; そばから follows it; 忘れてしまう ends the sentence.
+n1s04|今日＿1＿ ＿2＿ ★ ＿4＿した。|を限りに|やめる|たばこを|ことに|A-C-B-D|B|n1_wo_kagiri_ni|今日 takes を限りに; たばこを is the object of やめる; ことにした ends it.
+n1s05|このバンドは＿1＿ ★ ＿3＿ ＿4＿予定だ。|皮切りに|東京公演を|全国を|回る|B-A-C-D|A|n1_wo_kawakiri_ni|N を皮切りに is one unit; 全国を回る describes 予定.
+n1s06|彼の説明は、＿1＿ ＿2＿ ★ ＿4＿ものではなかった。|足る|納得|皆が|するに|C-B-D-A|D|n1_ni_tariru|皆が納得する is the clause; に足る follows the dictionary form and describes もの.
+n1s07|戦争で家族を失った＿1＿ ＿2＿ ★ ＿4＿。|禁じ得ない|涙を|話を聞いて|人の|D-C-B-A|B|n1_wo_kinjienai|失った describes 人; 涙を禁じ得ない closes the sentence.
+n1s08|皆様の＿1＿ ★ ＿3＿ ＿4＿。|やみません|願って|ご健康と|ご多幸を|C-D-B-A|D|n1_te_yamanai|AとBを願って; てやみません is the polite ending.
+n1s09|客に＿1＿ ＿2＿ ★ ＿4＿。|態度は|あの店員の|失礼極まりない|対する|D-B-A-C|A|n1_kiwamarinai|客に対する describes the staff member's 態度; 極まりない ends the sentence.
+n1s10|彼は＿1＿ ★ ＿3＿ ＿4＿書けない。|ひらがな|はおろか|さえ|漢字|D-B-A-C|B|n1_wa_oroka|はおろか follows the harder item (漢字); the easier one takes さえ.
+n1s11|この旅館は＿1＿ ＿2＿ ★ ＿4＿すばらしい。|料理|もさることながら|景色も|露天風呂からの|A-B-D-C|D|n1_mo_sarukoto_nagara|N もさることながら; 露天風呂からの describes 景色.
+n1s12|彼は＿1＿ ＿2＿ ★ ＿4＿出た。|よそに|周囲の|旅に|心配を|B-D-A-C|A|n1_wo_yoso_ni|周囲の心配をよそに is one unit; 旅に出た closes it.
+n1s13|この本は＿1＿ ★ ＿3＿ ＿4＿やめられない。|最後|読み始めた|途中で|が|B-D-A-C|D|n1_ga_saigo|V-ta が最後 is one unit; 途中でやめられない is the result.
+n1s14|＿1＿ ＿2＿ ★ ＿4＿上手だった。|初めてだから|と思いきや|下手だろう|意外に|A-C-B-D|B|n1_to_omoikiya|The expectation (下手だろう) comes before と思いきや; 意外に introduces the result.
+n1s15|＿1＿ ＿2＿ ★ ＿4＿とは信じがたい。|者が|裁判官|ともあろう|法を破る|B-C-A-D|A|n1_tomo_aroo|N ともあろう者が; the lapse 法を破る follows.
+n1s16|＿1＿ ★ ＿3＿ ＿4＿べきだ。|たるもの|国のリーダー|国民の声に|耳を傾ける|B-A-C-D|A|n1_taru_mono|N たるもの opens the sentence; 声に耳を傾ける leads into べきだ.
+n1s17|彼は医者に＿1＿ ＿2＿ ★ ＿4＿いる。|毎日|べく|勉強して|なる|D-B-A-C|A|n1_beku|医者になる needs なる next; べく follows it; 勉強している closes it.
+n1s18|彼女は＿1＿ ＿2＿ ★ ＿4＿私を見た。|ばかりの|今にも|泣き出さん|顔で|B-C-A-D|A|n1_n_bakari|今にも + nai-stem ん + ばかりの + noun.
+n1s19|この店では＿1＿ ＿2＿ ★ ＿4＿。|ならではの|京都|味わえる|料理が|B-A-D-C|D|n1_naradewa|N ならではの describes 料理; 味わえる ends the sentence.
+n1s20|＿1＿ ＿2＿ ★ ＿4＿忘れてはいけない。|商売だ|お客様|あっての|ということを|B-C-A-D|A|n1_atte_no|X あっての Y: お客様あっての商売.
+n1s21|店が開くと、客は＿1＿ ★ ＿3＿ ＿4＿駆け込んだ。|ばかりに|待ってました|と|売り場へ|B-C-A-D|C|n1_to_bakari_ni|The quote comes first, then とばかりに, then where they ran.
+n1s22|誰も＿1＿ ＿2＿ ★ ＿4＿。|一人で|手伝ってくれないなら|やる|までだ|B-A-C-D|C|n1_made_da|誰も needs the negative clause; までだ follows the dictionary form やる.
+n1s23|もし＿1＿ ＿2＿ ★ ＿4＿恐ろしい。|考える|あの地震が|だに|起きたらと|B-D-A-C|A|n1_dani|もし ... たら; と考える; だに follows the dictionary form.
+n1s24|彼は＿1＿ ＿2＿ ★ ＿4＿ある。|聞かない|きらいが|人の|意見を|C-D-A-B|A|n1_kirai_ga_aru|人の意見を聞かない is the clause; きらいがある closes it.
+n1s25|弟は遊んでばかりで、＿1＿ ＿2＿ ★ ＿4＿だ。|始末|大学を|留年|する|B-C-D-A|D|n1_shimatsu_da|大学を留年する is the clause; 始末だ closes it.
+```
