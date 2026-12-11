@@ -15,8 +15,10 @@ import { Book } from './ui/Book';
 import { Session, newDraft } from './ui/Session';
 import { useNow } from './ui/bits';
 import { useRoute, go } from './ui/route';
+import { DojoScreen } from './ui/dojo/DojoScreen';
 
 export function App() {
+  const route = useRoute();
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,6 +27,8 @@ export function App() {
     return watchAuthState(setUser);
   }, []);
 
+  // The Dojo needs no account: its data ships with the app and progress stays on the device.
+  if (route.name === 'dojo') return <DojoScreen />;
   if (!isFirebaseConfigured) {
     return (
       <main className="gate">
@@ -166,7 +170,7 @@ function SignedIn({ user }: { user: User }) {
           draft={draft}
           onDraft={setDraft}
           onSave={save}
-          onExit={(to) => go(to === 'book' ? `#/book/${book.id}` : '#/today')}
+          onExit={(to) => go(to === 'book' ? `#/book/${book.id}` : '#/workbooks')}
         />
       ) : (
         <NotFound />
@@ -233,8 +237,8 @@ function NotFound() {
   return (
     <section className="screen">
       <p>Nothing here.</p>
-      <a className="btn" href="#/today">
-        Today
+      <a className="btn" href="#/workbooks">
+        Workbooks
       </a>
     </section>
   );

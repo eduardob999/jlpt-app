@@ -33,8 +33,9 @@ export function Shell({
           JLPT
         </a>
         <nav className="tabs" aria-label="Main">
-          <a href="#/today" aria-current={tab === 'today' ? 'page' : undefined}>
-            Today
+          <a href="#/today">Dojo</a>
+          <a href="#/workbooks" aria-current={tab === 'today' ? 'page' : undefined}>
+            Workbooks
           </a>
           <a href="#/books" aria-current={tab === 'books' ? 'page' : undefined}>
             Books
