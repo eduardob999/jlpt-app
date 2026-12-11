@@ -110,3 +110,47 @@ describe('N1 grammar rows (S15)', () => {
     expect(rawLines().filter((l) => l.includes('—')).map((l) => l.split('|')[0])).toEqual([]);
   });
 });
+
+/* N1 drill rows (M5): confusable groups, how-to-tell-apart, star ordering and
+   error hunt. Generated content, so every row is checked here. */
+
+const secs = parseDataset(txt);
+const sec = (k: string) => (secs[k] ?? []).flatMap((t) => t.rows);
+const ALSO_RE = /^(also|fine but|also possible|also fits|could)/i;
+
+describe('N1 confusable groups (S2, n1g)', () => {
+  const gr = sec('S2').filter((r) => /^n1g/.test(r['group_id'] ?? ''));
+
+  it('exist with unique ids', () => {
+    expect(gr.length).toBeGreaterThan(0);
+    const ids = gr.map((r) => r['group_id']);
+    expect(ids.length).toBe(new Set(ids).size);
+  });
+
+  it('resolve every id, include the answer, explain every wrong option, and keep all options', () => {
+    const bad: string[] = [];
+    for (const r of gr) {
+      const gid = r['group_id'] ?? '';
+      const ids = list(r['pattern_ids']);
+      const ans = (r['answer_id'] ?? '').trim();
+      if (ids.length < 2) bad.push(`${gid} too few`);
+      if (new Set(ids).size !== ids.length) bad.push(`${gid} duplicate id`);
+      for (const x of ids) if (!d.byId[x]) bad.push(`${gid} unknown ${x}`);
+      if (!ids.includes(ans)) bad.push(`${gid} answer not among options`);
+      if (d.byId[ans]?.level !== 'N1') bad.push(`${gid} answer not N1`);
+      const g = d.groups.find((x) => x.gid === gid);
+      if (!g) bad.push(`${gid} dropped`);
+      else if (g.ids.length !== ids.length) bad.push(`${gid} lost options`);
+      for (const x of ids) {
+        if (x === ans) continue;
+        const w = g?.why[x];
+        if (!w) bad.push(`${gid} no why for ${x}`);
+        else if (ALSO_RE.test(w)) bad.push(`${gid} ${x} marked as also fitting`);
+      }
+      if (((r['test_sentence_jp'] ?? '').match(/＿＿＿/g) ?? []).length !== 1) bad.push(`${gid} blanks`);
+      if (!(r['rule'] ?? '').trim()) bad.push(`${gid} rule`);
+      if (/—/.test(Object.values(r).join(''))) bad.push(`${gid} em dash`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
