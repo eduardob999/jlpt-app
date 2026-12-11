@@ -1,6 +1,10 @@
 # JLPT
 
-Offline-first PWA for JLPT workbook practice, N5 to N1, one section at a time.
+Offline-first PWA for JLPT practice. The opening screen is the **Dojo**: grammar,
+vocabulary and keigo drills from N5 to N2 (twin duels, sieve, connection, cluster
+sort, formality ladder, error hunt, ★ ordering, exam sim), with a map, diff and
+radar of what you miss. It needs no account; progress stays on the device for now.
+The **Workbooks** tab tracks paper workbooks, N5 to N1, one section at a time.
 Live at <https://eduardob999.github.io/jlpt-app/>. It replaces the
 `japanese-grammar` command-line tool and keeps its rules: pick a book, answer a
 section on paper, check it against the answer pages, enter the score. 75% or
@@ -53,6 +57,19 @@ first time it is changed. `users/{uid}/eco/jlpt` is the summary Nexo reads
 (`EcoSummary` plus `todayTarget`, `todayDone`, `planDay`;
 `src/domain/ecoSummary.ts`). Both paths fall under the existing
 `users/{uid}/{document=**}` rule, so no rules change was needed.
+
+## Dojo dataset and credits
+
+`src/data/dojo-dataset.md` holds the Dojo's patterns, confusable groups and drill
+tables as Markdown pipe tables (`src/domain/dojo.ts` parses it). It was written
+for this app and is shared under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Its N5 to N2
+pattern coverage was cross-checked against
+[OpenJLPT](https://github.com/evanclan/OpenJLPT) (CC BY-SA 4.0) and the JLPT
+Sensei grammar lists; no text was copied from either. Section S12 of the file
+lists further open JLPT lists (kanji-data, MIT; open-anki-jlpt-decks, MIT;
+yomitan-jlpt-vocab, CC BY-SA 4.0; Gokan, CC BY-SA 4.0) with their licences;
+none of their rows are included.
 
 ## Importing the CLI's history
 

@@ -26,7 +26,7 @@ export function SKELETON(nexoHref: string | null): string {
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" id="ovx" aria-label="Close">×</button><div id="ovb"></div></div></div>`;
 }
 
-export const CREDITS = `<div class="panel" style="margin-top:16px"><h3>Data and credits</h3>
+export const CREDITS = `<div class="panel credits" style="margin-top:16px"><h3>Data and credits</h3>
 <p>The grammar dataset was written for this app and is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
 Its N5 to N2 pattern coverage was cross-checked against <a href="https://github.com/evanclan/OpenJLPT">OpenJLPT</a> (CC BY-SA 4.0) and the JLPT Sensei grammar lists; no text was copied from either.
 Other open lists it names are in Tables, Data sources, with their licences.</p></div>`;

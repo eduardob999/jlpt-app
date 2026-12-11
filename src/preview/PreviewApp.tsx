@@ -1,3 +1,4 @@
+import { DojoScreen } from '../ui/dojo/DojoScreen';
 import { useEffect, useState } from 'react';
 import { SignInScreen } from '../App';
 import { proposeNext, recordPractice, type JlptBook } from '../domain/book';
@@ -28,6 +29,13 @@ export const SCREENS = [
   'result-repeat',
   'books',
   'book',
+  'dojo-mix',
+  'dojo-duel',
+  'dojo-star',
+  'dojo-sort',
+  'dojo-vocab',
+  'dojo-map',
+  'dojo-data',
 ] as const;
 
 function draftAt(book: JlptBook, step: Step, extra: Partial<SessionDraft> = {}): SessionDraft {
@@ -85,6 +93,7 @@ export function PreviewApp() {
 
   if (!ready) return null;
   if (name === 'signin') return <SignInScreen onSignIn={() => {}} error={null} />;
+  if (name.startsWith('dojo-')) return <DojoScreen view={name.slice(5)} />;
 
   const route = name.startsWith('book') ? (name === 'books' ? 'books' : 'book') : name.startsWith('today') ? 'today' : 'session';
   let body;

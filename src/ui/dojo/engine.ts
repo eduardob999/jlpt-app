@@ -11,8 +11,8 @@ import { cameFromNexo } from '../../eco/BackToNexo';
 import { ECO_APPS } from '../../eco/contract';
 import { CREDITS, SKELETON, dojoView, isDojoHash } from './shell';
 
-export function mountDojo(root: HTMLElement, builtIn: string): () => void {
-const ac=new AbortController(),sig=ac.signal;
+export function mountDojo(root: HTMLElement, builtIn: string, pinned?: string): () => void {
+const ac=new AbortController(),abortSig=ac.signal;
 root.innerHTML=SKELETON(cameFromNexo()?ECO_APPS.nexo.base:null);
 /* ---------- helpers ---------- */
 const $=s=>root.querySelector(s), $$=s=>[...root.querySelectorAll(s)];
@@ -272,7 +272,7 @@ const VIEWS={
  panic:['Panic sheet','One page of your weakest points, built from your misses.'],
  data:['Data','What is loaded, plus loading a dataset and resetting progress.']};
 const NAV=[['mix'],['duel','sieve','connect','sort','ladder','errors','star'],['exam'],['vocab'],['map','diff','rules','tables'],['radar','panic','data']];
-$('#nav').innerHTML=NAV.map(g=>g.map(k=>`<a href="#/d/${k}" data-r="${k}">${VIEWS[k][0]}</a>`).join('')).join('<span class="sep"></span>');
+$('#nav').innerHTML=NAV.map(g=>g.map(k=>`<a href="#/d/${k}" data-r="${k}">${VIEWS[k][0]}</a>`).join('')).join('<span class="sep"></span>')+'<span class="sep"></span><a href="#/workbooks">Workbooks</a>';
 const head=k=>`<div class="vh"><h2>${VIEWS[k][0]}</h2><p>${VIEWS[k][1]}</p><span class="sess" id="sess"></span></div>`;
 function drill(mode,gen){main.innerHTML=head(mode)+'<div id="host"></div>';const go=()=>{const q=nextFrom(mode,gen);if(!q){Q=null;$('#host').innerHTML=emptyMsg;return}q.mode=q.mode||mode;mcq(q,$('#host'))};NEXT=go;go();sessShow(mode)}
 
@@ -481,9 +481,9 @@ function viewData(){Q=null;const custom=!!loadCustomDataset();
 /* ---------- routing & events ---------- */
 const RUN={mix:viewMix,duel:()=>drill('duel',genDuel),sieve:()=>drill('sieve',genSieve),connect:()=>drill('connect',genConnect),errors:()=>drill('errors',genError),
   star:viewStar,sort:viewSort,ladder:viewLadder,exam:viewExam,vocab:viewVocab,map:viewMap,diff:viewDiff,rules:viewRules,tables:viewTables,radar:viewRadar,panic:viewPanic,data:viewData};
-function route(){clearInterval(TM);Q=null;KEY=null;NEXT=null;MIXING=false;closeOv();if(!isDojoHash(location.hash))return;let r=dojoView(location.hash);if(!RUN[r])r=D?'mix':'data';if(!D&&r!=='data')r='data';
+function route(){clearInterval(TM);Q=null;KEY=null;NEXT=null;MIXING=false;closeOv();if(!pinned&&!isDojoHash(location.hash))return;let r=pinned||dojoView(location.hash);if(!RUN[r])r=D?'mix':'data';if(!D&&r!=='data')r='data';
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));RUN[r]();window.scrollTo(0,0)}
-window.addEventListener('hashchange',route,{signal:sig});
+window.addEventListener('hashchange',route,{signal:abortSig});
 root.addEventListener('click',e=>{const t=e.target;
   const a=t.closest('.opt[data-a]');if(a&&Q&&!done){answer(+a.dataset.a);return}
   if(t.closest('#nxt')&&NEXT&&Q){NEXT();return}
@@ -492,7 +492,7 @@ root.addEventListener('click',e=>{const t=e.target;
   const c=t.closest('[data-cmp]');if(c){const id=c.dataset.cmp;if(!S.diff.includes(id)){S.diff.push(id);if(S.diff.length>4)S.diff.shift();save()}openP(id);tray();if(main.onclickDiff&&location.hash==='#/d/diff')main.onclickDiff();return}
   const ad=t.closest('[data-add]');if(ad){const id=ad.dataset.add;if(!S.diff.includes(id)){S.diff.push(id);if(S.diff.length>4)S.diff.shift();save()}main.onclickDiff&&main.onclickDiff();return}
   const rm=t.closest('[data-rm]');if(rm){S.diff=S.diff.filter(x=>x!==rm.dataset.rm);save();tray();main.onclickDiff&&location.hash==='#/d/diff'&&main.onclickDiff();return}
-  if(t===$('#ov')||t.closest('#ovx'))closeOv()},{signal:sig});
+  if(t===$('#ov')||t.closest('#ovx'))closeOv()},{signal:abortSig});
 document.addEventListener('keydown',e=>{if(!root.isConnected)return;if(e.target.closest&&e.target.closest('input[type=search],input[type=text],select,textarea'))return;
   if(!$('#ov').hidden){if(e.key==='Escape')closeOv();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -502,10 +502,10 @@ document.addEventListener('keydown',e=>{if(!root.isConnected)return;if(e.target.
     if(e.key==='g'||e.key==='G'){const g=$('#gbox');if(g&&!done)g.checked=!g.checked;return}
     if(e.key==='r'||e.key==='R'){if(Q.speak)say(Q.speak);return}
     if((e.key==='c'||e.key==='C')&&Q.more){Q.more();return}}
-  if(KEY)KEY(e)},{signal:sig});
+  if(KEY)KEY(e)},{signal:abortSig});
 
 const prefs=()=>{$('#cap').value=S.prefs.cap;$('#only').checked=!!S.prefs.only;$('#miss').checked=!!S.prefs.miss};
-['cap','only','miss'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.prefs={cap:+$('#cap').value,only:$('#only').checked,miss:$('#miss').checked};save();hdr();route()},{signal:sig}));
+['cap','only','miss'].forEach(id=>$('#'+id).addEventListener('change',()=>{S.prefs={cap:+$('#cap').value,only:$('#only').checked,miss:$('#miss').checked};save();hdr();route()},{signal:abortSig}));
 const mo=new MutationObserver(()=>{for(const c of root.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}});
 mo.observe(root,{childList:true,subtree:true});
 let embedded=builtIn;

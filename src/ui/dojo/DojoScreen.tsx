@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { mountDojo } from './engine';
 import './dojo.css';
 
-/** The Dojo: the dataset is a separate precached chunk, loaded once. */
-export function DojoScreen() {
+/**
+ * The Dojo: the dataset is a separate precached chunk, loaded once.
+ * `view` pins one view, for the preview harness.
+ */
+export function DojoScreen({ view }: { view?: string }) {
   const host = useRef<HTMLDivElement>(null);
   const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -20,8 +23,8 @@ export function DojoScreen() {
 
   useEffect(() => {
     if (text === null || !host.current) return;
-    return mountDojo(host.current, text);
-  }, [text]);
+    return mountDojo(host.current, text, view);
+  }, [text, view]);
 
   return (
     <div className="dojo" ref={host}>
