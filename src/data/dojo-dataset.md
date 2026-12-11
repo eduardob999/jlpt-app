@@ -1824,3 +1824,46 @@ n1e21|この店は二千円で食べる放題だ。|食べる放題|食べ放題
 n1e22|好天に相まって、行楽地は大勢の人でにぎわった。|好天に相まって|好天と相まって|particle|相まって takes と: N と相まって.|n1_to_aimatte
 n1e23|彼は毎日努力して、ついに優勝する始末だ。|ついに優勝する始末だ|ついに優勝を果たした|polarity|始末だ is for a bad end that a series of events led to.|n1_shimatsu_da
 ```
+### S8 HOMOPHONES_AND_LOOKALIKES
+```
+reading|word1|meaning1|word2|meaning2|word3|meaning3|example_jp_for_word1|level
+いぎ|意義|significance, meaning|異議|objection|威儀|dignified bearing|この研究には大きな意義がある。|N1
+かんよう|寛容|tolerant, generous|慣用|customary usage|肝要|essential, vital|他人の失敗に寛容な態度を示す。|N1
+きせい|規制|regulation, restriction|帰省|going back to one's hometown|既成|established, ready-made|輸入を規制する。|N1
+けいしょう|継承|succession, inheritance|警鐘|warning, alarm bell|敬称|honorific title|伝統を次の世代に継承する。|N1
+こうしょう|交渉|negotiation|高尚|refined, lofty|考証|historical investigation|賃上げについて会社と交渉する。|N1
+しゅうしゅう|収集|collecting, gathering|収拾|bringing under control|||古い切手を収集する。|N1
+せいさく|政策|policy|制作|creating (art, programs)|製作|manufacturing|政府が新しい経済政策を発表した。|N1
+たいせい|体制|system, regime|態勢|readiness, posture for action|大勢|general trend, overall outcome|社内の管理体制を見直す。|N1
+ついきゅう|追求|pursuing a goal|追究|investigating the truth|追及|pressing someone, holding to account|利益を追求する。|N1
+かいてい|改定|revising rules or prices|改訂|revising a text or edition|海底|seabed|運賃が改定された。|N1
+しんにゅう|侵入|breaking in, invading|進入|entering (a vehicle into a road)|浸入|seeping in (water)|何者かが事務所に侵入した。|N1
+せいけい|生計|livelihood|整形|cosmetic or orthopedic reshaping|成形|molding, forming|アルバイトで生計を立てる。|N1
+ふしん|不振|slump, poor performance|不審|suspicious|不信|distrust|業績不振が続いている。|N1
+けんとう|検討|consideration, examination|見当|rough guess|健闘|putting up a good fight|その案は前向きに検討します。|N1
+じき|時期|period, season|時機|right moment, opportunity|磁気|magnetism|今は桜の時期だ。|N1
+そうい|相違|difference|創意|originality|総意|consensus|両者の意見には相違がある。|N1
+へいこう|並行|running in parallel|平衡|equilibrium, balance|閉口|being fed up, at a loss|二つの作業を並行して進める。|N1
+ようけん|用件|business, matter at hand|要件|requirement, condition|||ご用件をお伺いします。|N1
+かじょう|過剰|excess|箇条|item, article (of a list)|||過剰な期待はしないほうがいい。|N1
+きょうこう|強行|carrying out by force|強硬|hardline, unyielding|恐慌|panic, financial crisis|反対を押し切って計画を強行した。|N1
+けっさい|決裁|approval by a superior|決済|settlement of payment|||部長の決裁を仰ぐ。|N1
+さいけつ|採決|vote on a motion|裁決|ruling by an authority|採血|drawing blood|議案を採決する。|N1
+せいき|正規|regular, official|生気|vitality|||正規の手続きを踏む。|N1
+てきせい|適正|proper, appropriate|適性|aptitude|||適正な価格で販売する。|N1
+むじょう|無常|impermanence|無情|heartless|無上|supreme|世の無常を感じる。|N1
+ゆうし|融資|loan, financing|有志|volunteers, those willing|雄姿|gallant figure|銀行から融資を受ける。|N1
+しょうかい|紹介|introduction|照会|inquiry, reference check|||友人を両親に紹介する。|N1
+はんれい|判例|judicial precedent|凡例|explanatory notes in a book|||過去の判例に従って判断する。|N1
+いさい|異彩|conspicuous brilliance|委細|details, particulars|||彼の作品は展覧会で異彩を放っていた。|N1
+とく|解く|solve, untie|説く|explain, preach|溶く|dissolve, mix into liquid|数学の問題を解く。|N1
+つつしむ|慎む|refrain from, be careful with|謹む|do respectfully|||言葉を慎む。|N1
+そなえる|備える|prepare for|供える|offer at an altar|||地震に備える。|N1
+たえる|耐える|endure|堪える|be worth, be fit for|絶える|die out, cease|痛みに耐える。|N1
+いたむ|痛む|hurt, ache|傷む|be damaged, spoil|悼む|mourn|古傷が痛む。|N1
+あらわす|表す|express|現す|appear, reveal oneself|著す|write a book|感謝の気持ちを言葉で表す。|N1
+おこす|起こす|wake someone, cause|興す|found, revive (an industry)|||朝六時に子どもを起こす。|N1
+かける|掛ける|hang|賭ける|bet|懸ける|offer as a reward|壁に絵を掛ける。|N1
+のぞむ|望む|hope for|臨む|face, attend (an occasion)|||平和を望む。|N1
+すすめる|進める|advance, move forward|勧める|urge someone to do|薦める|recommend a person or item|計画を進める。|N1
+```
