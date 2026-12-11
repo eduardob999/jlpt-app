@@ -75,7 +75,8 @@ export function todayPlan(books: readonly JlptBook[], plan: EcoStudyPlan | null,
     if (focus) reason = 'plan';
   }
   focus ??= ranked[0] ?? null;
-  const target = p ? (p.minutes <= 0 ? 0 : Math.max(0, Math.floor(p.maxItems))) : OWN_SECTIONS_PER_DAY;
+  // The plan's count is Dojo questions (dojoToday.ts); workbooks keep their own pace, steered only by `focus`.
+  const target = OWN_SECTIONS_PER_DAY;
   return {
     focus,
     reason,

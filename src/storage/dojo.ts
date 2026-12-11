@@ -5,6 +5,7 @@
  * with `users/{uid}/jlptDojo/progress`.
  */
 import { reviveState, type DojoState } from '../domain/dojo';
+import type { EcoStudyPlan } from '../eco/contract';
 
 const KEY = 'jlpt:dojo';
 const DATA_KEY = 'jlpt:dojo-data';
@@ -18,6 +19,15 @@ let syncStatus: DojoSyncStatus = 'device';
 export const dojoSyncStatus = (): DojoSyncStatus => syncStatus;
 export function setDojoSyncStatus(s: DojoSyncStatus): void {
   syncStatus = s;
+}
+
+/** Nexo's plan doc as last seen (signed in only); the Dojo header shows its target. */
+export const DOJO_PLAN_EVENT = 'jlpt:dojo-plan';
+let plan: EcoStudyPlan | null = null;
+export const dojoPlan = (): EcoStudyPlan | null => plan;
+export function setDojoPlan(p: EcoStudyPlan | null): void {
+  plan = p;
+  window.dispatchEvent(new CustomEvent(DOJO_PLAN_EVENT));
 }
 
 type Listener = (s: DojoState) => void;

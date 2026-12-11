@@ -99,13 +99,13 @@ function SignedIn({ user }: { user: User }) {
     if (opened.current || loaded === 'no') return;
     if (loaded === 'cache' && stored.length === 0) return; // a cold cache would publish nothing studied
     opened.current = true;
-    const t = window.setTimeout(() => maybeWriteEco(user.uid, 'open', latest.current.books, latest.current.plan), 3000);
+    const t = window.setTimeout(() => maybeWriteEco(user.uid, 'open', latest.current.plan), 3000);
     return () => window.clearTimeout(t);
   }, [loaded, stored.length, user.uid]);
   useEffect(() => {
     const onHide = () => {
       if (document.visibilityState === 'hidden' && opened.current) {
-        maybeWriteEco(user.uid, 'hidden', latest.current.books, latest.current.plan);
+        maybeWriteEco(user.uid, 'hidden', latest.current.plan);
       }
     };
     document.addEventListener('visibilitychange', onHide);
@@ -123,10 +123,8 @@ function SignedIn({ user }: { user: User }) {
         console.warn('[books] write failed', e);
         setSyncError(true);
       });
-      if (finished) {
-        const next = latest.current.books.map((b) => (b.id === book.id ? book : b));
-        maybeWriteEco(user.uid, 'round-end', next, latest.current.plan);
-      }
+      // The summary counts Dojo answers only; this refreshes it (a new day, say) and writes only if it changed.
+      if (finished) maybeWriteEco(user.uid, 'round-end', latest.current.plan);
     },
     [user.uid],
   );

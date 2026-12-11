@@ -1,14 +1,14 @@
 /**
  * The summary Nexo reads at `users/{uid}/eco/jlpt` (CONTRACT 3.2, 3.4, 10.2).
  *
- * Pure: built from the books already in memory, the plan doc and the clock.
+ * Pure: built from the Dojo progress, the plan doc and the clock. Every count
+ * is Dojo answers (questions); workbook attempts are not counted, so a section
+ * practised in Workbooks never makes the Dojo look done or pending.
  *
- * - `dueNow`: sections still to do today (target minus done, never negative).
- *   With his own pacing that is 1 until a section is done, then 0.
- * - `dueSchedule`: one section at the next Tokyo midnight while any book is
- *   active. Without it a rest day in the plan would write `dueNow: 0`, Nexo
- *   would plan 0 sections for tomorrow from that, and the app would never be
- *   due again.
+ * - `dueNow`: questions still to do today (target minus done, never negative).
+ * - `dueSchedule`: a day's own-pace target at the next Tokyo midnight. Without
+ *   it a rest day in the plan would write `dueNow: 0`, Nexo would plan nothing
+ *   for tomorrow from that, and the app would never be due again.
  */
 import {
   ECO_JLPT,
@@ -16,44 +16,27 @@ import {
   type EcoSummary,
   type EcoSummaryExtras,
 } from '../eco/contract.ts';
-import { allAttempts, bookLabel, currentOf, questionRange, formatRange, type JlptBook } from './book.ts';
-import { doneThisWeek, nextTokyoMidnight, streakDays, todayPlan, OWN_SECTIONS_PER_DAY } from './today.ts';
+import type { DojoState } from './dojo.ts';
+import { OWN_QUESTIONS_PER_DAY, dojoStreak, dojoToday, dojoWeek } from './dojoToday.ts';
+import { nextTokyoMidnight } from './today.ts';
 
 export type JlptEcoSummary = EcoSummary & EcoSummaryExtras;
 
 export const TODAY_HREF = `${ECO_JLPT.base}?from=nexo#/today`;
 export const BOOKS_HREF = `${ECO_JLPT.base}?from=nexo#/books`;
+export const WORKBOOKS_HREF = `${ECO_JLPT.base}?from=nexo#/workbooks`;
 
 export function buildEcoSummary(
-  books: readonly JlptBook[],
+  dojo: DojoState,
   plan: EcoStudyPlan | null,
   now: number,
   appVersion: string,
 ): JlptEcoSummary {
-  const t = todayPlan(books, plan, now);
-  const anyActive = books.some((b) => b.active);
+  const t = dojoToday(dojo, plan, now);
   const dueNow = Math.max(0, t.target - t.done);
-  const week = doneThisWeek(books, now);
-  const last = books
-    .flatMap((b) => allAttempts(b).map((a) => a.at))
-    .reduce<number | null>((m, at) => (m === null || at > m ? at : m), null);
-
-  let headline: string;
-  if (!t.focus) headline = 'No workbook active';
-  else {
-    const sec = `${bookLabel(t.focus)} §${t.focus.currentSection} next`;
-    headline = `${sec} · ${week} section${week === 1 ? '' : 's'} this week`;
-  }
-
-  const links = t.focus
-    ? [
-        { label: 'Books', href: BOOKS_HREF },
-        {
-          label: `${bookLabel(t.focus)} ${formatRange(questionRange(currentOf(t.focus)))}`.slice(0, 60),
-          href: `${ECO_JLPT.base}?from=nexo#/book/${t.focus.id}`,
-        },
-      ]
-    : [{ label: 'Books', href: BOOKS_HREF }];
+  const week = dojoWeek(dojo, now);
+  const today = t.target > 0 ? `${t.done}/${t.target} questions today` : `${t.done} questions today, rest day`;
+  const headline = `Dojo ${today} · ${week} this week`;
 
   return {
     v: 1,
@@ -61,14 +44,17 @@ export function buildEcoSummary(
     updatedAt: now,
     appVersion,
     dueNow,
-    dueSchedule: anyActive ? [{ at: nextTokyoMidnight(now), n: OWN_SECTIONS_PER_DAY }] : [],
+    dueSchedule: [{ at: nextTokyoMidnight(now), n: OWN_QUESTIONS_PER_DAY }],
     newToday: 0,
     doneToday: t.done,
-    streakDays: streakDays(books, now),
-    lastAnswerAt: last,
+    streakDays: dojoStreak(dojo, now),
+    lastAnswerAt: dojo.la ?? null,
     headline: headline.slice(0, 80),
-    primary: { label: t.focus ? `Practise ${bookLabel(t.focus)}` : 'Open JLPT', href: TODAY_HREF },
-    links,
+    primary: { label: dueNow > 0 ? `Practise Dojo, ${dueNow} to go` : 'Open Dojo', href: TODAY_HREF },
+    links: [
+      { label: 'Workbooks', href: WORKBOOKS_HREF },
+      { label: 'Books', href: BOOKS_HREF },
+    ],
     todayTarget: t.target,
     todayDone: t.done,
     planDay: t.planDay,

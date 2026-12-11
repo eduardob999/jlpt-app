@@ -7,6 +7,7 @@
  * patterns, confusable groups and drill tables the UI asks questions from.
  * Ported from the N2 Dojo page; the behaviour is kept as it was.
  */
+import { tokyoDay } from '../eco/contract.ts';
 
 export type Row = Record<string, string>;
 interface Table {
@@ -339,10 +340,17 @@ export interface DojoState {
   t?: number;
   /** Last reset, ms. */
   r?: number;
+  /** Answers per Asia/Tokyo day (`YYYY-MM-DD`), the last HIST_DAYS days. Nexo's counts read it. */
+  hist?: Record<string, number>;
+  /** Last answer, ms. */
+  la?: number;
 }
 
+/** Days of answer history kept in `hist`. */
+export const HIST_DAYS = 120;
+
 export function emptyState(): DojoState {
-  return { items: {}, miss: {}, clusters: {}, day: {}, prefs: { cap: 2, only: false, miss: false }, diff: [] };
+  return { items: {}, miss: {}, clusters: {}, day: {}, prefs: { cap: 2, only: false, miss: false }, diff: [], hist: {} };
 }
 
 /** An item still counts as missed until it has been answered right twice in a row. */
@@ -368,6 +376,7 @@ export function recordAnswer(
   ok: boolean,
   o: { guess?: boolean; dim?: string; cluster?: string },
   today: string,
+  at?: number,
 ): void {
   for (const k of keys) {
     if (!k) continue;
@@ -394,6 +403,14 @@ export function recordAnswer(
   if (state.day.d !== today) state.day = { d: today, n: 0, c: 0 };
   state.day.n = (state.day.n ?? 0) + 1;
   if (ok) state.day.c = (state.day.c ?? 0) + 1;
+  if (at !== undefined) {
+    const hist = state.hist ?? (state.hist = {});
+    const d = tokyoDay(at);
+    hist[d] = (hist[d] ?? 0) + 1;
+    const oldest = tokyoDay(at - HIST_DAYS * 86_400_000);
+    for (const k of Object.keys(hist)) if (k < oldest) delete hist[k];
+    state.la = Math.max(state.la ?? 0, at);
+  }
 }
 
 /** Fills in anything a stored state is missing, so an old or partial save still loads. */
@@ -412,5 +429,6 @@ export function reviveState(raw: unknown): DojoState {
     day: r.day ?? {},
     prefs,
     diff: Array.isArray(r.diff) ? r.diff.slice(0, 4) : [],
+    hist: r.hist && typeof r.hist === 'object' && !Array.isArray(r.hist) ? { ...r.hist } : {},
   };
 }

@@ -6,7 +6,8 @@
  * filter) live in src/domain/dojo.ts; storage is src/storage/dojo.ts.
  */
 import { buildDataset, dayKey, inCap as domainInCap, isMissed, list, nn, norm, normDim, recordAnswer, uniq } from '../../domain/dojo';
-import { DOJO_MERGED_EVENT, clearCustomDataset, dojoSyncStatus, loadCustomDataset, loadDojoState, saveCustomDataset, saveDojoState } from '../../storage/dojo';
+import { dojoToday } from '../../domain/dojoToday';
+import { DOJO_MERGED_EVENT, DOJO_PLAN_EVENT, clearCustomDataset, dojoPlan, dojoSyncStatus, loadCustomDataset, loadDojoState, saveCustomDataset, saveDojoState } from '../../storage/dojo';
 import { countProgress, mergeStates, parseProgress } from '../../domain/dojoMerge';
 import { cameFromNexo } from '../../eco/BackToNexo';
 import { ECO_APPS } from '../../eco/contract';
@@ -41,6 +42,7 @@ let CUR='';
 const SYNC={device:'Kept on this device only; sign in from Workbooks to keep it in your account too.',waiting:'Signed in; reaching your account.',pending:'Signed in; saving to your account.',synced:'Saved to your account.'};
 /* Progress merged in by the account sync: reload it, refresh what shows counts. */
 window.addEventListener(DOJO_MERGED_EVENT,()=>{S=loadDojoState();hdr();if(CUR==='data')viewData()},{signal:abortSig});
+window.addEventListener(DOJO_PLAN_EVENT,()=>hdr(),{signal:abortSig});
 
 let D=null;
 const build=buildDataset;
@@ -53,12 +55,14 @@ function pool(full){let a=D.patterns.filter(p=>inCap(p.level)&&(!full||p.full));
 function wpick(arr,kf){if(!arr.length)return null;const w=arr.map(x=>{const k=kf(x),it=S.items[k];return!it?2:1+(missed(k)?5:0)});
   let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
 function record(keys,ok,o={}){
-  recordAnswer(S,keys,ok,o,today());
+  recordAnswer(S,keys,ok,o,today(),Date.now());
   if(MIXING){MS.n++;if(ok)MS.c++}
   save();hdr();
 }
-function hdr(){const t=today(),dy=S.day.d===t?S.day:{n:0,c:0};
-  $('#today').innerHTML=`Today <b>${dy.n}</b> answered${dy.n?` · <b>${Math.round(100*dy.c/dy.n)}%</b>`:''}`;
+function hdr(){const t=today(),dy=S.day.d===t?S.day:{n:0,c:0},g=dojoToday(S,dojoPlan(),Date.now());
+  const pct=dy.n?` · <b>${Math.round(100*dy.c/dy.n)}%</b>`:'';
+  $('#today').innerHTML=g.target>0?`Today <b>${g.done}</b> / ${g.target}${g.done>=g.target?' done':''}${pct}`:`Today <b>${g.done}</b> answered · rest day${pct}`;
+  $('#today').title=g.plan?.note||(g.plan?'Planned by Nexo':'Daily target');
   if(D){const n=pool(false).length;$('#poolinfo').textContent=n+' patterns in range'}}
 
 /* ---------- shared renderers ---------- */
@@ -490,7 +494,7 @@ function viewData(){Q=null;const custom=!!loadCustomDataset();
   $('#file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(load)};
   const dr=$('#drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('hot')};dr.ondragleave=()=>dr.classList.remove('hot');dr.ondrop=e=>{e.preventDefault();dr.classList.remove('hot');const f=e.dataTransfer.files[0];if(f)f.text().then(load)};
   const bi=$('#builtin');if(bi)bi.onclick=()=>{clearCustomDataset();D=embedded?build(embedded):null;viewData()};
-  let arm=false;$('#reset').onclick=e=>{if(!arm){arm=true;e.target.textContent='Tap again to erase all progress';return}S.items={};S.miss={};S.clusters={};S.day={};S.r=Date.now();save();hdr();viewData()}}
+  let arm=false;$('#reset').onclick=e=>{if(!arm){arm=true;e.target.textContent='Tap again to erase all progress';return}S.items={};S.miss={};S.clusters={};S.day={};S.hist={};delete S.la;S.r=Date.now();save();hdr();viewData()}}
 
 /* ---------- routing & events ---------- */
 const RUN={mix:viewMix,duel:()=>drill('duel',genDuel),sieve:()=>drill('sieve',genSieve),connect:()=>drill('connect',genConnect),errors:()=>drill('errors',genError),

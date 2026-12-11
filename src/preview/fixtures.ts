@@ -48,7 +48,7 @@ export function fixturePlan(): EcoStudyPlan {
     updatedAt: NOW - 3_600_000,
     minutes: 30,
     apps: {
-      jlpt: { minutes: 15, maxItems: 1, maxNew: 0, slot: null, focus: 'Dokkai', note: 'One reading section after dinner.' },
+      jlpt: { minutes: 15, maxItems: 45, maxNew: 0, slot: null, focus: 'Dokkai', note: '15 min · 45 questions' },
     },
   };
 }

@@ -25,7 +25,8 @@ A layout change is not done until `npm run ui` passes and the PNGs have been loo
   `.test.ts` beside it. `book.ts` (model and the CLI's rules), `today.ts` (what
   to practise), `ecoSummary.ts` (the Nexo summary and its write policy),
   `legacyImport.ts` (the CLI's CSVs), `dojo.ts` (Dojo dataset and answer records),
-  `dojoMerge.ts` (merging two copies of Dojo progress; never lowers a count).
+  `dojoMerge.ts` (merging two copies of Dojo progress; never lowers a count),
+  `dojoToday.ts` (today's question target from Nexo's plan, answers per Tokyo day).
 - `src/storage/` is the only code that touches Firestore, IndexedDB and localStorage.
   Dojo progress: localStorage `jlpt:dojo` is the working copy (signed out and
   offline work); signed in, `dojoSync.ts` merges it both ways with
@@ -48,9 +49,11 @@ A layout change is not done until `npm run ui` passes and the PNGs have been loo
   files are copied into `public/pdfjs/` at build time.
 - The Firestore rules are GHAPP's and published from there. This app needs none
   of its own: everything is under `users/{uid}/`.
-- The Nexo summary `users/{uid}/eco/jlpt` is written with `setDoc` at the end of
-  a practice, on first load if older than 6 hours, and on hide if changed, at
-  most once per 10 minutes otherwise. It never reads the server to do so.
+- The Nexo summary `users/{uid}/eco/jlpt` counts **Dojo answers only** (the plan's
+  `maxItems` is questions; workbook sections are never counted). It is written with
+  `setDoc` when the day's target is reached, on first load if older than 6 hours,
+  and on hide or after an answer if changed, at most once per 10 minutes otherwise
+  (`storage/dojoEco.ts`, `storage/eco.ts`). It never reads the server to do so.
 
 ## What must not change without asking
 

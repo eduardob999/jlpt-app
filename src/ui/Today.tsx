@@ -34,7 +34,7 @@ export function Today({ books, plan, draft, now, onStart, onResume }: Props) {
           Today
         </h1>
         <p className="lede num">
-          {t.target === 0 && t.plan ? 'Rest day in the plan' : `${t.done} of ${t.target} section${t.target === 1 ? '' : 's'} done`}
+          {`${t.done} of ${t.target} section${t.target === 1 ? '' : 's'} done`}
         </p>
         {t.target > 0 && (
           <div className="eco-rail" aria-hidden="true">
@@ -43,7 +43,6 @@ export function Today({ books, plan, draft, now, onStart, onResume }: Props) {
             ))}
           </div>
         )}
-        {t.plan?.note && <p className="note">{t.plan.note}</p>}
       </header>
 
       {draft && draftBook && draft.step !== 'result' && (

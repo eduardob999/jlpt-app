@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dueAt, isEcoStudyPlan, isEcoSummary, type EcoStudyPlan } from '../eco/contract';
-import { emptyBook, recordPractice, setRanges, type JlptBook } from './book';
+import { emptyState, recordAnswer, type DojoState } from './dojo';
 import {
   ECO_STALE_OPEN_MS,
   ECO_THROTTLE_MS,
@@ -13,22 +13,20 @@ import {
 const NOW = Date.UTC(2026, 11, 11, 3, 0); // 12:00 Tokyo
 const DAY = 86_400_000;
 
-function n1Dokkai(): JlptBook {
-  return setRanges({ ...emptyBook(1, 'Dokkai', NOW), currentSection: 4 }, 4, { from: 30, to: 33 }, { from: 210, to: 211 }, NOW);
-}
-
-function practise(b: JlptBook, at: number): JlptBook {
-  return recordPractice(b, { score: 4, max: 5, secs: 600, next: { q: null, a: null } }, at).book;
+/** Invented progress: `n` answers at `at`. */
+function answered(n: number, at: number, s: DojoState = emptyState()): DojoState {
+  for (let i = 0; i < n; i++) recordAnswer(s, ['p:x'], i % 2 === 0, {}, 'x', at);
+  return s;
 }
 
 const plan = (maxItems: number, minutes = 15): EcoStudyPlan => ({
   v: 1, kind: 'plan', day: '2026-12-11', updatedAt: NOW, minutes: 30,
-  apps: { jlpt: { minutes, maxItems, maxNew: 0, slot: null, focus: 'Dokkai', note: '' } },
+  apps: { jlpt: { minutes, maxItems, maxNew: 0, slot: null, focus: null, note: '' } },
 });
 
 describe('buildEcoSummary', () => {
   it('is a valid summary that Nexo accepts, and not a plan', () => {
-    const s = buildEcoSummary([n1Dokkai()], null, NOW, '0.1.0');
+    const s = buildEcoSummary(emptyState(), null, NOW, '0.1.0');
     expect(isEcoSummary(s)).toBe(true);
     expect(isEcoStudyPlan(s)).toBe(false);
     expect(s.app).toBe('jlpt');
@@ -37,45 +35,45 @@ describe('buildEcoSummary', () => {
     expect(s.links.length).toBeLessThanOrEqual(3);
   });
 
-  it('own pacing: one section due until one is done', () => {
-    const before = buildEcoSummary([n1Dokkai()], null, NOW, 'v');
-    expect(before).toMatchObject({ dueNow: 1, todayTarget: 1, todayDone: 0, planDay: null, doneToday: 0 });
-    expect(before.headline).toBe('N1 読解 §4 next · 0 sections this week');
+  it('own pacing: 45 questions, counted from Dojo answers', () => {
+    const before = buildEcoSummary(emptyState(), null, NOW, 'v');
+    expect(before).toMatchObject({ dueNow: 45, todayTarget: 45, todayDone: 0, doneToday: 0, planDay: null, streakDays: 0 });
+    expect(before.headline).toBe('Dojo 0/45 questions today · 0 this week');
 
-    const after = buildEcoSummary([practise(n1Dokkai(), NOW - 60_000)], null, NOW, 'v');
-    expect(after).toMatchObject({ dueNow: 0, todayTarget: 1, todayDone: 1, doneToday: 1, streakDays: 1 });
+    const after = buildEcoSummary(answered(12, NOW - 60_000), null, NOW, 'v');
+    expect(after).toMatchObject({ dueNow: 33, todayTarget: 45, todayDone: 12, doneToday: 12, streakDays: 1 });
     expect(after.lastAnswerAt).toBe(NOW - 60_000);
-    expect(after.headline).toBe('N1 読解 §5 next · 1 section this week');
+    expect(after.primary.label).toBe('Practise Dojo, 33 to go');
   });
 
-  it('follows the plan count and reports the plan day', () => {
-    const b = practise(n1Dokkai(), NOW - 60_000);
-    expect(buildEcoSummary([b], plan(3), NOW, 'v')).toMatchObject({ dueNow: 2, todayTarget: 3, todayDone: 1, planDay: '2026-12-11' });
-    expect(buildEcoSummary([n1Dokkai()], plan(1, 0), NOW, 'v')).toMatchObject({ dueNow: 0, todayTarget: 0 });
+  it('follows the plan question count and reports the plan day', () => {
+    const s = buildEcoSummary(answered(30, NOW - 60_000), plan(30), NOW, 'v');
+    expect(s).toMatchObject({ dueNow: 0, todayTarget: 30, todayDone: 30, planDay: '2026-12-11' });
+    expect(buildEcoSummary(emptyState(), plan(45, 0), NOW, 'v')).toMatchObject({ dueNow: 0, todayTarget: 0 });
   });
 
-  it('schedules one section for tomorrow, so a rest day does not stop the app being due', () => {
-    const s = buildEcoSummary([n1Dokkai()], plan(1, 0), NOW, 'v');
+  it('counts yesterday for the streak and the week, not for today', () => {
+    const s = answered(5, NOW, answered(20, NOW - DAY));
+    expect(buildEcoSummary(s, null, NOW, 'v')).toMatchObject({ todayDone: 5, streakDays: 2 });
+    expect(buildEcoSummary(s, null, NOW, 'v').headline).toBe('Dojo 5/45 questions today · 25 this week');
+  });
+
+  it('schedules a day of questions for tomorrow, so a rest day does not stop the app being due', () => {
+    const s = buildEcoSummary(emptyState(), plan(45, 0), NOW, 'v');
     expect(dueAt(s, NOW)).toBe(0);
-    expect(dueAt(s, NOW + DAY)).toBe(1);
-  });
-
-  it('says so when nothing is active', () => {
-    const s = buildEcoSummary([{ ...n1Dokkai(), active: false }], null, NOW, 'v');
-    expect(s).toMatchObject({ dueNow: 0, todayTarget: 0, headline: 'No workbook active', dueSchedule: [] });
-    expect(isEcoSummary(s)).toBe(true);
+    expect(dueAt(s, NOW + DAY)).toBe(45);
   });
 
   it('keeps the headline within 80 characters and uses no em dash', () => {
-    const s = buildEcoSummary([n1Dokkai()], null, NOW, 'v');
+    const s = buildEcoSummary(answered(3, NOW), plan(45, 0), NOW, 'v');
     expect(s.headline.length).toBeLessThanOrEqual(80);
     expect(JSON.stringify(s)).not.toContain(String.fromCharCode(0x2014));
   });
 });
 
 describe('shouldWriteEco', () => {
-  const a = buildEcoSummary([n1Dokkai()], null, NOW, 'v');
-  const b = buildEcoSummary([practise(n1Dokkai(), NOW)], null, NOW, 'v');
+  const a = buildEcoSummary(emptyState(), null, NOW, 'v');
+  const b = buildEcoSummary(answered(1, NOW), null, NOW, 'v');
 
   it('ignores the write time when comparing', () => {
     expect(sameSummary(a, { ...a, updatedAt: NOW + 5 })).toBe(true);

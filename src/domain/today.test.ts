@@ -69,11 +69,11 @@ describe('todayPlan', () => {
     expect(t.others.map((b) => b.id)).toEqual(['n2-dokkai', 'n2-bunpou']);
   });
 
-  it('obeys the plan focus and its section count', () => {
-    const t = todayPlan(books, plan({ focus: 'Bunpou', maxItems: 2 }), NOW);
+  it('obeys the plan focus; the plan count is Dojo questions, so workbooks keep one section', () => {
+    const t = todayPlan(books, plan({ focus: 'Bunpou', maxItems: 45 }), NOW);
     expect(t.focus!.id).toBe('n2-bunpou');
     expect(t.reason).toBe('plan');
-    expect(t.target).toBe(2);
+    expect(t.target).toBe(1);
     expect(t.planDay).toBe('2026-12-11');
   });
 
@@ -85,10 +85,6 @@ describe('todayPlan', () => {
     const t = todayPlan(books, plan({ focus: 'Choukai' }), NOW);
     expect(t.focus!.id).toBe('n1-dokkai');
     expect(t.reason).toBe('lowest');
-  });
-
-  it('treats a rest day as a target of zero', () => {
-    expect(todayPlan(books, plan({ minutes: 0, maxItems: 1 }), NOW).target).toBe(0);
   });
 
   it('ignores a plan for another day', () => {

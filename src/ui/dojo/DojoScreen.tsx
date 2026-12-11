@@ -27,12 +27,18 @@ export function DojoScreen({ view, uid }: { view?: string; uid?: string | null }
     if (!uid) return;
     let stop: (() => void) | null = null;
     let live = true;
+    let stopEco: (() => void) | null = null;
     void import('../../storage/dojoSync').then((m) => {
       if (live) stop = m.startDojoSync(uid);
+    });
+    // Nexo's plan target and the eco/jlpt summary (storage/dojoEco.ts).
+    void import('../../storage/dojoEco').then((m) => {
+      if (live) stopEco = m.startDojoEco(uid);
     });
     return () => {
       live = false;
       stop?.();
+      stopEco?.();
     };
   }, [uid]);
 
