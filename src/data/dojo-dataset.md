@@ -1900,3 +1900,41 @@ kanji_set|readings|meanings|memory_hook|common_word_each|level
 搭塔|搭=トウ,塔=トウ|搭=load aboard,塔=tower|The hand 扌 loads; earth 土 is built into a tower.|搭載,鉄塔|N1
 恒垣|恒=コウ,垣=かき|恒=constant,垣=fence|The heart 忄 stays constant; earth 土 is piled into a fence.|恒例,垣根|N1
 ```
+### S7 VOCAB_WORD_FORMATION
+```
+affix|position|reading|meaning_en|attaches_to|ex1|ex2|ex3|confusable_affix|distinction|level
+被|prefix|ひ|subjected to, on the receiving end|nouns of action|被災地|被保険者|被選挙権|加|被 marks the side an action is done to; 加 marks the side doing it, as in 加害者.|N1
+異|prefix|い|different, other|nouns|異文化|異業種|異分野|他|異 stresses that the kind is different; 他 only means another one.|N1
+悪|prefix|あく|bad, adverse|nouns|悪影響|悪循環|悪条件|好|悪 is the unfavourable version; 好 is the favourable one.|N1
+好|prefix|こう|good, favourable|nouns|好条件|好印象|好景気|悪|好 is the favourable version; 悪 is the unfavourable one.|N1
+名|prefix|めい|famous, excellent|nouns|名場面|名選手|名演技|有|名 praises the thing as outstanding.|N1
+微|prefix|び|slight, minute|nouns|微調整|微生物|微粒子|小|微 is very small or a very small amount of change.|N1
+極|prefix|ごく|extremely, utmost|nouns|極秘|極少数|極上|最|極 pushes a degree to the extreme; 最 ranks something first.|N1
+対|prefix|たい|toward, against|nouns|対人関係|対前年比|対日感情|反|対 names what something is directed at; 反 means opposed.|N1
+没|prefix|ぼつ|lacking, without|nouns|没個性|没交渉|没趣味|無|没 is formal and means something has sunk away; 無 is plain absence.|N1
+逆|prefix|ぎゃく|reverse, opposite|nouns|逆効果|逆輸入|逆方向|反|逆 is the opposite direction or result; 反 is opposition.|N1
+要|prefix|よう|requiring|verbal nouns|要注意|要確認|要予約|再|要 means it must be done; 再 means do it again.|N1
+薄|prefix|うす|slightly, thin|nouns|薄味|薄紫|薄化粧|微|薄 is light in colour, taste or layer.|N1
+生|prefix|なま|raw, live, half-done|nouns|生放送|生返事|生ビール|素|生 is unprocessed or live; 素 is bare.|N1
+素|prefix|す|bare, plain|body parts and nouns|素顔|素足|素手|生|素 is with nothing added or worn.|N1
+来|prefix|らい|next, coming|time nouns|来年度|来学期|来シーズン|翌|来 counts from now; 翌 counts from another day in the story.|N1
+某|prefix|ぼう|a certain, unnamed|nouns|某企業|某所|某国|各|某 hides the name on purpose.|N1
+本|prefix|ほん|this, the present|nouns|本日|本件|本社|当|本 is formal for this one here; 当 means the one concerned.|N1
+〜観|suffix|かん|view, outlook|nouns|価値観|人生観|世界観|〜感|観 is a way of seeing; 感 is a feeling.|N1
+〜視|suffix|し|regard as|nouns|問題視|重要視|疑問視|〜化|視 is how people see it; 化 is what it becomes.|N1
+〜源|suffix|げん|source|nouns|情報源|収入源|栄養源|〜元|源 is where something flows from.|N1
+〜網|suffix|もう|network|nouns|交通網|情報網|通信網|〜界|網 is a net of connections.|N1
+〜難|suffix|なん|difficulty, shortage|nouns|就職難|住宅難|経営難|〜不足|難 is the hardship of getting or keeping something.|N1
+〜漬け|suffix|づけ|steeped in, soaked in|nouns|塩漬け|薬漬け|一夜漬け|〜だらけ|漬け is soaked through, often too much.|N1
+〜並み|suffix|なみ|on par with, average|nouns|平年並み|世間並み|プロ並み|〜風|並み is the same level as.|N1
+〜柄|suffix|がら|nature, character|nouns|職業柄|土地柄|人柄|〜風|柄 is the character that comes from it.|N1
+〜筋|suffix|すじ|source, quarter|nouns of groups|消息筋|関係筋|政府筋|〜源|筋 is the people a report comes from.|N1
+〜沙汰|suffix|ざた|matter, affair|nouns|警察沙汰|裁判沙汰|表沙汰|〜騒ぎ|沙汰 is an affair that reaches the police, courts or public.|N1
+〜絡み|suffix|がらみ|related to, around|nouns and ages|選挙絡み|金絡み|五十絡み|〜関連|絡み is entangled with, or about that age.|N1
+〜込み|suffix|こみ|included|nouns of costs|税込み|送料込み|手数料込み|〜抜き|込み includes it; 抜き leaves it out.|N1
+〜抜き|suffix|ぬき|without, leaving out|nouns|朝食抜き|冗談抜き|わさび抜き|〜込み|抜き leaves it out; 込み includes it.|N1
+〜早々|suffix|そうそう|right after the start|nouns of starts|開店早々|入社早々|新年早々|〜明け|早々 is just after something begins.|N1
+〜論|suffix|ろん|theory, argument|nouns|進化論|精神論|一般論|〜観|論 is a reasoned position; 観 is an outlook.|N1
+〜層|suffix|そう|stratum, group|nouns of people|若年層|富裕層|高齢層|〜派|層 groups people by a trait; 派 by an opinion.|N1
+〜派|suffix|は／ぱ|faction, side|nouns|反対派|慎重派|多数派|〜層|派 groups people by an opinion; 層 by a trait.|N1
+```
