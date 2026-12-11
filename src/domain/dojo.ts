@@ -281,7 +281,7 @@ export function buildDataset(txt: string): Dataset {
     'Data sources': d.sources,
   };
   d.counts = {
-    'N1 grammar (S15, unreviewed)': R('S15').length,
+    'N1 grammar (S15, reviewed)': R('S15').length,
     'N2 grammar (S1)': R('S1').length,
     'N3 grammar (S3)': R('S3').length,
     'N5/N4 grammar (S11)': R('S11').length,

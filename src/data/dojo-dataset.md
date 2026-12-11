@@ -1477,7 +1477,7 @@ in order to|n4_tame_ni,n3_ni_wa_purpose
 ```
 
 ### S15 GRAMMAR_N1
-Generated for this app on 2026-12-11 and not yet reviewed (milestone M7). Same columns as S1.
+Generated for this app on 2026-12-11 and reviewed by a second reader on 2026-12-11 (milestone M7). Same columns as S1.
 ```
 id|pattern|variants|level|cluster|subcluster|meaning_en|connection|particles_in_pattern|formality|spoken_only|polarity|main_clause|subject|tense_note|contrast_ids|nuance|example_jp|answer|example_en|trap
 n1_ga_hayai_ka|〜が早いか|が早いか|N1|time|immediate-sequence|no sooner than; the instant|V-dict,V-ta|が,か|4|N|0|fact_past,surprise|any|Main clause is a past fact|n2_totan,n2_yaina_ya,n1_nari|The second action follows the first almost at once; written, slightly literary. Not for requests or plans.|ベルが鳴る＿＿＿、生徒たちは教室を飛び出した。|が早いか|The instant the bell rang, the pupils rushed out of the classroom.|とたん needs the ta form; が早いか takes the dictionary form freely and cannot end in a request.
