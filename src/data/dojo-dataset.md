@@ -1863,7 +1863,7 @@ reading|word1|meaning1|word2|meaning2|word3|meaning3|example_jp_for_word1|level
 いたむ|痛む|hurt, ache|傷む|be damaged, spoil|悼む|mourn|古傷が痛む。|N1
 あらわす|表す|express|現す|appear, reveal oneself|著す|write a book|感謝の気持ちを言葉で表す。|N1
 おこす|起こす|wake someone, cause|興す|found, revive (an industry)|||朝六時に子どもを起こす。|N1
-かける|掛ける|hang|賭ける|bet|懸ける|offer as a reward|壁に絵を掛ける。|N1
+かける|掛ける|hang|賭ける|bet|懸ける|stake (one's life), put up (a prize)|壁に絵を掛ける。|N1
 のぞむ|望む|hope for|臨む|face, attend (an occasion)|||平和を望む。|N1
 すすめる|進める|advance, move forward|勧める|urge someone to do|薦める|recommend a person or item|計画を進める。|N1
 ```
