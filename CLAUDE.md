@@ -24,8 +24,12 @@ A layout change is not done until `npm run ui` passes and the PNGs have been loo
 - `src/domain/` is pure: no React, no Firebase, `now` passed in. Every file has a
   `.test.ts` beside it. `book.ts` (model and the CLI's rules), `today.ts` (what
   to practise), `ecoSummary.ts` (the Nexo summary and its write policy),
-  `legacyImport.ts` (the CLI's CSVs).
+  `legacyImport.ts` (the CLI's CSVs), `dojo.ts` (Dojo dataset and answer records),
+  `dojoMerge.ts` (merging two copies of Dojo progress; never lowers a count).
 - `src/storage/` is the only code that touches Firestore, IndexedDB and localStorage.
+  Dojo progress: localStorage `jlpt:dojo` is the working copy (signed out and
+  offline work); signed in, `dojoSync.ts` merges it both ways with
+  `users/{uid}/jlptDojo/progress` (`{ state: <json string>, t, v }`).
 - `src/ui/` screens take data as props, so `src/preview/` can render them from
   fixtures without signing in. The preview is compiled out of production.
 - `src/eco/` is shared with the other apps: `contract.ts` is a verbatim copy of
