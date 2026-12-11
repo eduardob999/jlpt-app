@@ -1867,3 +1867,36 @@ reading|word1|meaning1|word2|meaning2|word3|meaning3|example_jp_for_word1|level
 のぞむ|望む|hope for|臨む|face, attend (an occasion)|||平和を望む。|N1
 すすめる|進める|advance, move forward|勧める|urge someone to do|薦める|recommend a person or item|計画を進める。|N1
 ```
+### S8 HOMOPHONES_AND_LOOKALIKES
+```
+kanji_set|readings|meanings|memory_hook|common_word_each|level
+衰哀衷|衰=スイ／おとろ-える,哀=アイ／あわ-れ,衷=チュウ|衰=decline,哀=sorrow,衷=inner heart|衰 has a bar through its middle; 哀 hides a crying mouth 口; 衷 hides 中 inside.|衰退,哀愁,折衷|N1
+弊幣|弊=ヘイ,幣=ヘイ|弊=harm,幣=money|弊 ends in two hands 廾; 幣 ends in cloth 巾, once used as money.|弊害,貨幣|N1
+微徴懲|微=ビ,徴=チョウ,懲=チョウ／こ-りる|微=tiny,徴=sign,懲=punish|微 has 几 in the middle; 徴 has 王; 懲 is 徴 with a heart 心 below.|微妙,特徴,懲戒|N1
+撤徹|撤=テツ,徹=テツ|撤=withdraw,徹=go through|撤 has the hand 扌 pulling back; 徹 has the road 彳 going all the way.|撤回,徹底|N1
+偽為|偽=ギ／いつわ-る／にせ,為=イ|偽=false,為=do|A person 亻 beside 為 is doing it falsely.|偽造,行為|N1
+遂逐|遂=スイ／と-げる,逐=チク|遂=accomplish,逐=one by one|遂 has 八 above the pig 豕; 逐 has the pig alone.|遂行,逐一|N1
+潜替賛|潜=セン／ひそ-む,替=タイ／か-える,賛=サン|潜=hide under,替=replace,賛=approve|Water 氵 to hide under; 日 below to replace; money 貝 below to support.|潜在,交替,賛成|N1
+搬般盤|搬=ハン,般=ハン,盤=バン|搬=carry,般=general,盤=base|The hand 扌 carries; 般 alone is general; a dish 皿 below is a base.|運搬,一般,基盤|N1
+墜堕|墜=ツイ,堕=ダ|墜=crash down,堕=degenerate|Both end in earth 土; 墜 has the squad 隊 on top, 堕 does not.|墜落,堕落|N1
+抱泡砲胞|抱=ホウ／だ-く／かか-える,泡=ホウ／あわ,砲=ホウ,胞=ホウ|抱=embrace,泡=bubble,砲=cannon,胞=cell|Hand 扌 embraces; water 氵 bubbles; stone 石 fires; flesh 月 is a cell.|抱負,気泡,鉄砲,細胞|N1
+殊珠|殊=シュ／こと,珠=シュ|殊=special,珠=pearl|殊 has the death radical 歹; 珠 has the jewel 王.|特殊,真珠|N1
+稼嫁|稼=カ／かせ-ぐ,嫁=カ／よめ|稼=earn,嫁=bride|Grain 禾 earns money; a woman 女 is the bride.|稼働,花嫁|N1
+譲壌嬢醸|譲=ジョウ／ゆず-る,壌=ジョウ,嬢=ジョウ,醸=ジョウ／かも-す|譲=yield,壌=soil,嬢=young lady,醸=brew|Words 言 yield; earth 土 is soil; a woman 女 is a young lady; the sake jar 酉 brews.|譲歩,土壌,令嬢,醸造|N1
+粋酔砕|粋=スイ／いき,酔=スイ／よ-う,砕=サイ／くだ-く|粋=pure,酔=get drunk,砕=smash|Rice 米 is pure; the sake jar 酉 gets you drunk; stone 石 smashes.|純粋,麻酔,粉砕|N1
+斉剤済|斉=セイ,剤=ザイ,済=サイ／す-む|斉=all together,剤=medicine,済=settle|斉 alone is all together; the knife 刂 cuts medicine; water 氵 settles.|一斉,薬剤,経済|N1
+喚換|喚=カン,換=カン／か-える|喚=call out,換=exchange|The mouth 口 calls out; the hand 扌 exchanges.|喚起,交換|N1
+概慨|概=ガイ,慨=ガイ|概=outline,慨=deep emotion|Wood 木 gives the outline; the heart 忄 feels.|概要,感慨|N1
+謙兼嫌廉|謙=ケン,兼=ケン／か-ねる,嫌=ケン／いや／きら-う,廉=レン|謙=modest,兼=combine,嫌=dislike,廉=cheap|Words 言 are modest; 兼 alone combines; a woman 女 dislikes; under a roof 广 it is cheap.|謙虚,兼任,嫌悪,廉価|N1
+締諦|締=テイ／し-める,諦=テイ／あきら-める|締=tighten,諦=give up|Thread 糸 tightens; words 言 give up.|締結,諦念|N1
+唆俊峻|唆=サ／そそのか-す,俊=シュン,峻=シュン|唆=suggest,俊=talented,峻=steep|The mouth 口 suggests; a person 亻 is talented; a mountain 山 is steep.|示唆,俊敏,峻別|N1
+遭槽曹|遭=ソウ／あ-う,槽=ソウ,曹=ソウ|遭=encounter,槽=tank,曹=official|The road 辶 brings an encounter; wood 木 makes a tank; 曹 alone is an official.|遭遇,水槽,法曹|N1
+措錯|措=ソ,錯=サク|措=take measures,錯=confused|The hand 扌 takes measures; metal 金 gets mixed up.|措置,錯覚|N1
+緻致|緻=チ,致=チ／いた-す|緻=fine-grained,致=bring about|Thread 糸 makes it fine-grained; 致 alone brings about.|緻密,一致|N1
+漸暫斬|漸=ゼン,暫=ザン／しばら-く,斬=ザン／き-る|漸=gradually,暫=for a while,斬=cut|斬 cuts; with water 氵 it goes gradually; with the sun 日 below it lasts a while.|漸進,暫定,斬新|N1
+偵貞|偵=テイ,貞=テイ|偵=spy,貞=chaste|A person 亻 beside 貞 is the spy.|探偵,貞淑|N1
+循盾|循=ジュン,盾=ジュン／たて|循=circulate,盾=shield|The road 彳 circulates; 盾 alone is the shield.|循環,矛盾|N1
+遵尊|遵=ジュン,尊=ソン／とうと-い|遵=obey,尊=respect|The road 辶 under 尊 is following the rules.|遵守,尊重|N1
+搭塔|搭=トウ,塔=トウ|搭=load aboard,塔=tower|The hand 扌 loads; earth 土 is built into a tower.|搭載,鉄塔|N1
+恒垣|恒=コウ,垣=かき|恒=constant,垣=fence|The heart 忄 stays constant; earth 土 is piled into a fence.|恒例,垣根|N1
+```
