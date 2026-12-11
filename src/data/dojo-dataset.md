@@ -1676,7 +1676,7 @@ n1_te_nokeru|〜てのける|てのけた|N1|result|pull-off|pull off (something
 ```
 
 ### S2 CONFUSABLE_GROUPS
-N1 groups. Generated for this app on 2026-12-11 and not yet reviewed (milestone M7).
+N1 groups. Generated for this app on 2026-12-11 and reviewed by a second reader on 2026-12-11 (milestone M7).
 ```
 group_id|pattern_ids|dimension_that_differs|rule|test_sentence_jp|answer_id|why_others_fail
 n1g01|n1_sobakara,n1_ga_hayai_ka,n1_nari|meaning|そばから = each time it is done it is undone again; が早いか and なり describe one event followed at once by another.|掃除した＿＿＿、子どもたちがまた部屋を散らかす。|n1_sobakara|n1_ga_hayai_ka:describes one past event, not a habit that keeps undoing itself; n1_nari:needs the dictionary form and a single past action
@@ -1722,7 +1722,7 @@ n1g40|n1_nai_made_mo,n1_nai_tomo_kagiranai,n1_nai_mono_demo_nai|meaning|ない�
 ```
 
 ### S13 HOW_TO_TELL_APART
-N1 pairs. Generated for this app on 2026-12-11 and not yet reviewed (milestone M7).
+N1 pairs. Generated for this app on 2026-12-11 and reviewed by a second reader on 2026-12-11 (milestone M7).
 ```
 a|b|tell
 n1_ga_hayai_ka|n1_nari|Both mean "the instant X, Y". なり needs the same subject in both clauses and describes someone else's sudden act (帰るなり部屋に閉じこもった); が早いか allows two subjects (ベルが鳴るが早いか生徒が飛び出した).
@@ -1766,7 +1766,7 @@ n1_hazumi_de|n1_hyoushi_ni|Both are "in the moment of". 拍子に is the physica
 ```
 
 ### S5 STAR_ORDERING
-N1 items. Generated for this app on 2026-12-11 and not yet reviewed (milestone M7).
+N1 items. Generated for this app on 2026-12-11 and reviewed by a second reader on 2026-12-11 (milestone M7).
 ```
 item_id|sentence_with_4_slots|chunk_A|chunk_B|chunk_C|chunk_D|correct_order|star_answer|key_pattern_id|hint
 n1s01|息子は＿1＿ ＿2＿ ★ ＿4＿遊びに出かけた。|置く|帰ってきて|かばんを|が早いか|B-C-A-D|A|n1_ga_hayai_ka|が早いか follows the dictionary form 置く; かばんを is the object of 置く.
@@ -1797,7 +1797,7 @@ n1s25|弟は遊んでばかりで、＿1＿ ＿2＿ ★ ＿4＿だ。|始末|大
 ```
 
 ### S6 ERROR_HUNT
-N1 items. Generated for this app on 2026-12-11 and not yet reviewed (milestone M7).
+N1 items. Generated for this app on 2026-12-11 and reviewed by a second reader on 2026-12-11 (milestone M7).
 ```
 item_id|wrong_sentence|wrong_part|corrected_part|violated_dimension|explanation|pattern_id
 n1e01|彼女は今にも泣き出すんばかりの顔をしていた。|泣き出すんばかり|泣き出さんばかり|connection|んばかり follows the nai-stem: 泣き出さ + んばかり.|n1_n_bakari
