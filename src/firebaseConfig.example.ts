@@ -29,7 +29,7 @@ const env = import.meta.env;
  * Reads an environment variable, treating blank as absent.
  *
  * `??` is not enough here. GitHub Actions substitutes an **empty string** for a
- * secret that does not exist, so `env.VITE_FIREBASE_API_KEY ?? 'AIzaSyBIsUidfI8RDr6soBu6sRuBKfKGcE_7y8M'`
+ * secret that does not exist, so `env.VITE_FIREBASE_API_KEY ?? 'YOUR_API_KEY'`
  * happily yields `''` in CI. Firebase then rejects that at import time with
  * `auth/invalid-api-key`, which throws before React mounts and leaves a blank
  * white page instead of the setup card below.
@@ -39,7 +39,7 @@ function envOr(value: string | undefined, fallback: string): string {
 }
 
 export const firebaseConfig = {
-  apiKey: envOr(env.VITE_FIREBASE_API_KEY, 'AIzaSyBIsUidfI8RDr6soBu6sRuBKfKGcE_7y8M'),
+  apiKey: envOr(env.VITE_FIREBASE_API_KEY, 'YOUR_API_KEY'),
   authDomain: envOr(env.VITE_FIREBASE_AUTH_DOMAIN, 'ghapp-a530d.firebaseapp.com'),
   projectId: envOr(env.VITE_FIREBASE_PROJECT_ID, 'ghapp-a530d'),
   storageBucket: envOr(env.VITE_FIREBASE_STORAGE_BUCKET, 'ghapp-a530d.firebasestorage.app'),
