@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
-import { completeRedirectSignIn, describeAuthError, signInWithGoogle, signOutUser, watchAuthState } from './auth';
+import { SignInAbortedError, completeRedirectSignIn, describeAuthError, signInWithGoogle, signOutUser, watchAuthState } from './auth';
 import { isFirebaseConfigured } from './firebase';
 import { catalog, type JlptBook, type Level } from './domain/book';
 import type { EcoStudyPlan } from './eco/contract';
@@ -29,7 +29,10 @@ export function App() {
 
   // The Dojo needs no account: its data ships with the app and progress lives on the
   // device; signed in, it also merges with the account (storage/dojoSync.ts).
-  if (route.name === 'dojo') return <DojoScreen uid={isFirebaseConfigured ? user?.uid ?? null : null} />;
+  if (route.name === 'dojo') {
+    const account = !isFirebaseConfigured || user === null ? 'out' : user === undefined ? 'loading' : 'in';
+    return <DojoScreen uid={isFirebaseConfigured ? user?.uid ?? null : null} account={account} {...(isFirebaseConfigured ? { onSignIn: dojoSignIn } : {})} />;
+  }
   if (!isFirebaseConfigured) {
     return (
       <main className="gate">
@@ -50,6 +53,16 @@ export function App() {
     );
   }
   return <SignedIn user={user} />;
+}
+
+/** Sign-in from the Dojo's today strip: stays on the Dojo; a cancelled popup is not an error. */
+async function dojoSignIn(): Promise<void> {
+  try {
+    await signInWithGoogle();
+  } catch (e) {
+    if (e instanceof SignInAbortedError) return;
+    throw new Error(describeAuthError(e));
+  }
 }
 
 function SignedIn({ user }: { user: User }) {

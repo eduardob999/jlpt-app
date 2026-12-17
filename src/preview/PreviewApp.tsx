@@ -2,7 +2,8 @@ import { DojoScreen } from '../ui/dojo/DojoScreen';
 import { useEffect, useState } from 'react';
 import { SignInScreen } from '../App';
 import { proposeNext, recordPractice, type JlptBook } from '../domain/book';
-import type { EcoStudyPlan } from '../eco/contract';
+import { tokyoDay, type EcoStudyPlan } from '../eco/contract';
+import { setDojoPlan } from '../storage/dojo';
 import type { SessionDraft, Step } from '../storage/draft';
 import { putPdf } from '../storage/pdfs';
 import { Book } from '../ui/Book';
@@ -30,6 +31,7 @@ export const SCREENS = [
   'books',
   'book',
   'dojo-mix',
+  'dojo-mix-in',
   'dojo-duel',
   'dojo-star',
   'dojo-sort',
@@ -54,6 +56,11 @@ export function PreviewApp() {
   const n2goi = find('n2-goi');
   const n1dok = find('n1-dokkai');
   const n1goi = find('n1-goi');
+
+  // Signed in, Nexo's plan for today reaches the Dojo through storage/dojoEco.ts.
+  useEffect(() => {
+    if (name === 'dojo-mix-in') setDojoPlan({ ...fixturePlan(), day: tokyoDay(Date.now()) });
+  }, [name]);
 
   useEffect(() => {
     if (name === 'questions-pdf') void putPdf('n1-dokkai', new File([samplePdf(60)], 'sample.pdf'), NOW).then(() => setReady(true));
@@ -93,6 +100,8 @@ export function PreviewApp() {
 
   if (!ready) return null;
   if (name === 'signin') return <SignInScreen onSignIn={() => {}} error={null} />;
+  if (name === 'dojo-mix') return <DojoScreen view="mix" account="out" onSignIn={() => Promise.resolve()} />;
+  if (name === 'dojo-mix-in') return <DojoScreen view="mix" account="in" />;
   if (name.startsWith('dojo-')) return <DojoScreen view={name.slice(5)} />;
 
   const route = name.startsWith('book') ? (name === 'books' ? 'books' : 'book') : name.startsWith('today') ? 'today' : 'session';

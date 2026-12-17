@@ -179,3 +179,21 @@
 .dojo .credits a{display:inline-block;padding:10px 0}
 .dojo .drop{display:block}
 .dojo input[type=file]{display:block;margin:10px auto 0;max-width:100%;border:0;background:none;padding:0;min-height:44px;color:var(--ink)}
+/* Today strip (TodayStrip.tsx): the day's target, progress, and a sign-in that never blocks practice */
+.dojo .tstrip{max-width:1000px;margin:14px auto 0;padding:0 max(4vw,14px)}
+.dojo .tstrip__row{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.dojo .tstrip__goal{margin:0;font-size:16px}
+.dojo .tstrip__goal .mute{color:var(--mute);font-size:14px}
+.dojo .tstrip__n{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dojo .tstrip__n b{color:var(--ink);font-size:18px}
+.dojo .tstrip__bar{height:8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:6px 0 4px}
+.dojo .tstrip__bar i{display:block;height:100%;background:var(--ai2);border-radius:99px;transition:width .3s}
+.dojo .tstrip__bar i[data-met]{background:var(--ok)}
+.dojo .tstrip__status{margin:0;font-size:14px;color:var(--mute)}
+.dojo .tstrip__acct{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:14px}
+.dojo .tstrip__acct span{flex:1 1 200px}
+.dojo .tstrip__acct .btn{min-height:44px}
+.dojo .tstrip__err{flex-basis:100%;margin:0;color:var(--bad)}
+@media (prefers-reduced-motion:reduce){.dojo .tstrip__bar i{transition:none}}
+/* On a phone the strip says what Mix is for; its intro would push the first answers below the fold */
+@media(max-width:600px){.dojo .vh:has(+#mixtag)>:is(h2,p){display:none}.dojo .vh:has(+#mixtag){margin-bottom:4px}.dojo main{padding-top:12px}}

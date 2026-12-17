@@ -1,13 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { mountDojo } from './engine';
+import { TodayStrip, type DojoAccount } from './TodayStrip';
 import './dojo.css';
 
 /**
  * The Dojo: the dataset is a separate precached chunk, loaded once.
- * `view` pins one view, for the preview harness.
+ * `view` pins one view, for the preview harness. `account` and `onSignIn` feed
+ * the today strip under the filters (TodayStrip.tsx), rendered into the
+ * engine's `#tslot`.
  */
-export function DojoScreen({ view, uid }: { view?: string; uid?: string | null }) {
+export function DojoScreen({
+  view,
+  uid,
+  account,
+  onSignIn,
+}: {
+  view?: string;
+  uid?: string | null;
+  account?: DojoAccount;
+  onSignIn?: () => Promise<void>;
+}) {
   const host = useRef<HTMLDivElement>(null);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -44,12 +59,20 @@ export function DojoScreen({ view, uid }: { view?: string; uid?: string | null }
 
   useEffect(() => {
     if (text === null || !host.current) return;
-    return mountDojo(host.current, text, view);
+    const stop = mountDojo(host.current, text, view);
+    setSlot(host.current.querySelector<HTMLElement>('#tslot'));
+    return () => {
+      setSlot(null);
+      stop();
+    };
   }, [text, view]);
 
   return (
-    <div className="dojo" ref={host}>
-      {text === null && <p className="empty">{failed ? 'The dataset did not load. Reload to try again.' : 'Loading…'}</p>}
-    </div>
+    <>
+      <div className="dojo" ref={host}>
+        {text === null && <p className="empty">{failed ? 'The dataset did not load. Reload to try again.' : 'Loading…'}</p>}
+      </div>
+      {slot && createPortal(<TodayStrip account={account} onSignIn={onSignIn} />, slot)}
+    </>
   );
 }

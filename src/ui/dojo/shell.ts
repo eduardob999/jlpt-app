@@ -22,6 +22,7 @@ export function SKELETON(nexoHref: string | null): string {
   <label><input type="checkbox" id="miss"> Misses only</label>
   <span class="mute" id="poolinfo"></span>
 </div></div>
+<div id="tslot"></div>
 <main id="main"><div class="empty">Loading…</div></main>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" id="ovx" aria-label="Close">×</button><div id="ovb"></div></div></div>`;
 }
