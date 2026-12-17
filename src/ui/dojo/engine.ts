@@ -121,26 +121,36 @@ const DIMHELP={connection:'the form of the word attached before the pattern',for
 
 /* ---------- MCQ engine ---------- */
 let Q=null,done=false,NEXT=null,KEY=null,TM=null;
+/* An answer is saved when he moves on, so Undo can drop a mis-tap. Saving at once and
+   taking it back would not work: the account merge never lowers a count. */
+let PEND=null;
+const commitPending=()=>{const f=PEND;PEND=null;if(f)f()};
+const goNext=()=>{commitPending();NEXT&&NEXT()};
+function undo(){const q=Q;if(!PEND||!q||!q.host)return;PEND=null;mcq(q,q.host)}
 const sess={},retry={};
 var MIXING=false,MS={n:0,c:0},mixLast='';
 function nextFrom(mode,gen){const r=retry[mode]||(retry[mode]=[]);r.forEach(x=>x.due--);const i=r.findIndex(x=>x.due<=0);if(i>=0)return r.splice(i,1)[0].q;return gen()}
-function mcq(q,host){Q=q;done=false;q.t0=Date.now();
+function mcq(q,host){Q=q;done=false;q.t0=Date.now();q.host=host;
   host.innerHTML=`<div class="card" id="card"><div class="qmeta">${esc(q.meta||'')}</div><div class="prompt">${q.promptHTML}</div>${q.ask?`<p class="ask">${esc(q.ask)}</p>`:''}
   <div class="opts ${q.opts.length>4?'two':''}">${q.opts.map((o,i)=>`<button class="opt" data-a="${i}"><span class="bub">${i+1}</span><span class="ol jp">${esc(o.label)}</span></button>`).join('')}</div>
   <div class="explain" id="explain" hidden></div>
   <div class="acts">${q.noGuess?'':`<label class="gs"><input type="checkbox" id="gbox"> I'm guessing <kbd>G</kbd></label>`}
-  ${q.speak?`<button class="btn" data-say="${esc(q.speak)}">Listen <kbd>R</kbd></button>`:''}${q.extraBtn||''}<span class="grow"></span><button class="btn pri" id="nxt" hidden>Next <kbd>Space</kbd></button></div>
+  ${q.speak?`<button class="btn" data-say="${esc(q.speak)}">Listen <kbd>R</kbd></button>`:''}${q.extraBtn||''}<span class="grow"></span><button class="btn" id="undo" hidden>Undo <kbd>U</kbd></button><button class="btn pri" id="nxt" hidden>Next <kbd>Space</kbd></button></div>
   <div class="stamp" id="stamp"></div></div>`;
   q.mount&&q.mount()}
 function stamp(ok,g){const s=$('#stamp');if(!s)return;s.textContent=ok?(g?'△':'正'):'誤';s.className='stamp on'+(ok?'':' no')}
 function answer(i){if(done||!Q)return;done=true;clearInterval(TM);const q=Q,ok=i===q.ans,g=!!($('#gbox')&&$('#gbox').checked);
   $$('.opt').forEach((b,j)=>{b.disabled=true;if(j===q.ans)b.classList.add('ok');if(j===i){b.classList.add('ch');if(!ok)b.classList.add('bad')}});
   const dim=i<0?'pace':(q.dim||(q.dimOf?q.dimOf(i):'meaning'));
-  record(q.keys,ok,{dim,cluster:q.cluster,guess:g});stamp(ok,g);
+  stamp(ok,g);
   const ex=$('#explain');ex.innerHTML=(i<0?'<p class="trap"><b>Time is up.</b> On the real test, move on and come back.</p>':'')+(!ok&&i>=0&&q.why?whyBox(q.why(i)):'')+q.explain(i,ok);ex.hidden=false;
   const nb=$('#nxt');nb.hidden=false;nb.focus({preventScroll:true});
-  if((!ok||g)&&q.mode!=='exam')(retry[q.mode]||(retry[q.mode]=[])).push({q,due:3});
-  const s=sess[q.mode]||(sess[q.mode]={n:0,c:0});s.n++;if(ok)s.c++;sessShow(q.mode);q.after&&q.after(ok,i)}
+  const commit=()=>{record(q.keys,ok,{dim,cluster:q.cluster,guess:g});
+    if((!ok||g)&&q.mode!=='exam')(retry[q.mode]||(retry[q.mode]=[])).push({q,due:3});
+    const s=sess[q.mode]||(sess[q.mode]={n:0,c:0});s.n++;if(ok)s.c++;sessShow(q.mode)};
+  /* Exam keeps real-test rules, and a timed-out answer was not a tap: both are saved at once. */
+  const ub=$('#undo');if(i>=0&&q.mode!=='exam'&&ub){commitPending();PEND=commit;ub.hidden=false}else commit();
+  q.after&&q.after(ok,i)}
 function sessShow(m){if(MIXING){const el=$('#sess');if(el&&MS.n)el.textContent=`This session ${MS.c}/${MS.n}`;return}const s=sess[m],el=$('#sess');if(el&&s)el.textContent=`This session ${s.c}/${s.n}`}
 const emptyMsg='<div class="card empty">Nothing matches the current filter. Widen the level, or turn off <b>Misses only</b>.</div>';
 
@@ -500,12 +510,16 @@ function viewData(){Q=null;const custom=!!loadCustomDataset();
 /* ---------- routing & events ---------- */
 const RUN={mix:viewMix,duel:()=>drill('duel',genDuel),sieve:()=>drill('sieve',genSieve),connect:()=>drill('connect',genConnect),errors:()=>drill('errors',genError),
   star:viewStar,sort:viewSort,ladder:viewLadder,exam:viewExam,vocab:viewVocab,map:viewMap,diff:viewDiff,rules:viewRules,tables:viewTables,radar:viewRadar,panic:viewPanic,data:viewData};
-function route(){clearInterval(TM);Q=null;KEY=null;NEXT=null;MIXING=false;closeOv();if(!pinned&&!isDojoHash(location.hash))return;let r=pinned||dojoView(location.hash);if(!RUN[r])r=D?'mix':'data';if(!D&&r!=='data')r='data';
+function route(){commitPending();clearInterval(TM);Q=null;KEY=null;NEXT=null;MIXING=false;closeOv();if(!pinned&&!isDojoHash(location.hash))return;let r=pinned||dojoView(location.hash);if(!RUN[r])r=D?'mix':'data';if(!D&&r!=='data')r='data';
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));CUR=r;RUN[r]();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route,{signal:abortSig});
+/* Leaving the app with an answer on screen keeps it, as it always did. */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')commitPending()},{signal:abortSig});
+window.addEventListener('pagehide',commitPending,{signal:abortSig});
 root.addEventListener('click',e=>{const t=e.target;
   const a=t.closest('.opt[data-a]');if(a&&Q&&!done){answer(+a.dataset.a);return}
-  if(t.closest('#nxt')&&NEXT&&Q){NEXT();return}
+  if(t.closest('#nxt')&&NEXT&&Q){goNext();return}
+  if(t.closest('#undo')){undo();return}
   const o=t.closest('[data-open]');if(o){openP(o.dataset.open);return}
   const s=t.closest('[data-say]');if(s){say(s.dataset.say);return}
   const c=t.closest('[data-cmp]');if(c){const id=c.dataset.cmp;if(!S.diff.includes(id)){S.diff.push(id);if(S.diff.length>4)S.diff.shift();save()}openP(id);tray();if(main.onclickDiff&&location.hash==='#/d/diff')main.onclickDiff();return}
@@ -517,7 +531,8 @@ document.addEventListener('keydown',e=>{if(!root.isConnected)return;if(e.target.
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(Q&&$('#card')){
     if(!done&&/^[1-9]$/.test(e.key)){const i=+e.key-1;if(i<Q.opts.length){answer(i);e.preventDefault()}return}
-    if(done&&(e.key===' '||e.key==='Enter')){e.preventDefault();NEXT&&NEXT();return}
+    if(done&&(e.key===' '||e.key==='Enter')){e.preventDefault();goNext();return}
+    if(done&&PEND&&(e.key==='u'||e.key==='U')){e.preventDefault();undo();return}
     if(e.key==='g'||e.key==='G'){const g=$('#gbox');if(g&&!done)g.checked=!g.checked;return}
     if(e.key==='r'||e.key==='R'){if(Q.speak)say(Q.speak);return}
     if((e.key==='c'||e.key==='C')&&Q.more){Q.more();return}}
@@ -532,5 +547,5 @@ const txt=loadCustomDataset();
 try{D=(txt||embedded)?build(txt||embedded):null;if(D&&!D.patterns.length)D=null}catch(e){D=null;console.error(e)}
 prefs();hdr();route();
 const hi=setInterval(hdr,30000);
-return()=>{ac.abort();mo.disconnect();clearInterval(hi);clearInterval(TM);speechSynthesis?.cancel?.();root.innerHTML=''};
+return()=>{commitPending();ac.abort();mo.disconnect();clearInterval(hi);clearInterval(TM);speechSynthesis?.cancel?.();root.innerHTML=''};
 }
