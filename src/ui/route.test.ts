@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dojoView, isDojoHash, parseRoute } from './route';
+import { dojoArg, dojoView, isDojoHash, parseRoute } from './route';
 
 describe('parseRoute', () => {
   it('reads the deep links Nexo uses', () => {
@@ -19,5 +19,14 @@ describe('parseRoute', () => {
     expect(isDojoHash('#/session')).toBe(false);
     expect(dojoView('#/d/star')).toBe('star');
     expect(dojoView('#/today')).toBe('mix');
+  });
+
+  it('reads the pattern a map link opens', () => {
+    expect(parseRoute('#/d/map/n2_ni_shitemo')).toEqual({ name: 'dojo', view: 'map' });
+    expect(dojoArg('#/d/map/n2_ni_shitemo')).toBe('n2_ni_shitemo');
+    expect(dojoArg('#/d/map/%E3%81%AB')).toBe('に');
+    expect(dojoArg('#/d/map/%E3%8')).toBeNull();
+    expect(dojoArg('#/d/map')).toBeNull();
+    expect(dojoArg('#/today')).toBeNull();
   });
 });

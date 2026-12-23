@@ -5,9 +5,11 @@ import { isFirebaseConfigured } from './firebase';
 import { catalog, type JlptBook, type Level } from './domain/book';
 import type { EcoStudyPlan } from './eco/contract';
 import { saveBook, watchBooks, watchPlan } from './storage/books';
+import { setDojoPlan } from './storage/dojo';
 import { loadDraft, saveDraft, type SessionDraft } from './storage/draft';
 import { maybeWriteEco } from './storage/eco';
 import { deletePdf, getPdf, listPdfIds, putPdf, type StoredPdf } from './storage/pdfs';
+import { Frame, type Tab } from './ui/Frame';
 import { Shell, type SyncState } from './ui/Shell';
 import { Today } from './ui/Today';
 import { Books } from './ui/Books';
@@ -33,17 +35,19 @@ export function App() {
     const account = !isFirebaseConfigured || user === null ? 'out' : user === undefined ? 'loading' : 'in';
     return <DojoScreen uid={isFirebaseConfigured ? user?.uid ?? null : null} account={account} {...(isFirebaseConfigured ? { onSignIn: dojoSignIn } : {})} />;
   }
-  if (!isFirebaseConfigured) {
+  const tab: Tab = route.name === 'books' || route.name === 'book' ? 'books' : 'workbooks';
+  if (!isFirebaseConfigured) return <NotConfigured tab={tab} />;
+  if (user === undefined) {
     return (
-      <main className="gate">
-        <p>Firebase is not configured. See src/firebaseConfig.example.ts.</p>
-      </main>
+      <Frame tab={tab}>
+        <main className="gate" aria-busy="true" />
+      </Frame>
     );
   }
-  if (user === undefined) return <main className="gate" aria-busy="true" />;
   if (user === null) {
     return (
       <SignInScreen
+        tab={tab}
         error={error}
         onSignIn={() => {
           setError(null);
@@ -90,7 +94,14 @@ function SignedIn({ user }: { user: User }) {
       ),
     [user.uid],
   );
-  useEffect(() => watchPlan(user.uid, setPlan), [user.uid]);
+  useEffect(
+    () =>
+      watchPlan(user.uid, (p) => {
+        setPlan(p);
+        setDojoPlan(p); // the header's Dojo count uses the same target here
+      }),
+    [user.uid],
+  );
   useEffect(() => {
     void listPdfIds().then((ids) => setPdfIds(new Set(ids)));
     const on = () => setOnline(navigator.onLine);
@@ -256,19 +267,36 @@ function NotFound() {
   );
 }
 
-
-export function SignInScreen({ onSignIn, error }: { onSignIn: () => void; error: string | null }) {
+export function NotConfigured({ tab }: { tab: Tab }) {
   return (
-    <main className="gate">
-      <div className="gate__card">
-        <p className="kicker">JLPT</p>
-        <h1 className="title">Workbook practice</h1>
-        <p className="lede">One section at a time, N5 to N1. Sign in to keep your books in sync.</p>
-        <button type="button" className="btn btn--primary btn--wide" onClick={onSignIn}>
-          Sign in with Google
-        </button>
-        {error && <p className="warn small">{error}</p>}
-      </div>
-    </main>
+    <Frame tab={tab}>
+      <main className="gate">
+        <div className="gate__card">
+          <h1 className="title">Sign-in is not set up yet</h1>
+          <p className="lede">Workbooks and Books are kept in your account, and this build has no Firebase key. The Dojo works without it.</p>
+          <a className="btn btn--primary btn--wide" href="#/today">
+            Practise in the Dojo
+          </a>
+        </div>
+      </main>
+    </Frame>
+  );
+}
+
+export function SignInScreen({ onSignIn, error, tab = 'workbooks' }: { onSignIn: () => void; error: string | null; tab?: Tab }) {
+  return (
+    <Frame tab={tab}>
+      <main className="gate">
+        <div className="gate__card">
+          <h1 className="title">Workbook practice</h1>
+          <p className="lede">One section at a time, N5 to N1. Sign in to keep your books in sync.</p>
+          <button type="button" className="btn btn--primary btn--wide" onClick={onSignIn}>
+            Sign in with Google
+          </button>
+          {error && <p className="warn small">{error}</p>}
+          <p className="muted small">The Dojo works without an account.</p>
+        </div>
+      </main>
+    </Frame>
   );
 }

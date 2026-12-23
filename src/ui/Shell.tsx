@@ -1,16 +1,10 @@
 import type { ReactNode } from 'react';
-import { BackToNexo } from '../eco/BackToNexo';
+import { Frame, type SyncState } from './Frame';
 import type { Route } from './route';
 
-export type SyncState = 'ok' | 'pending' | 'offline' | 'error';
+export type { SyncState };
 
-const SYNC_LABEL: Record<SyncState, string> = {
-  ok: 'Synced',
-  pending: 'Saving',
-  offline: 'Offline',
-  error: 'Not synced',
-};
-
+/** The workbook screens inside the shared frame. */
 export function Shell({
   route,
   sync,
@@ -24,27 +18,8 @@ export function Shell({
   onSignOut: () => void;
   children: ReactNode;
 }) {
-  const tab = route === 'book' ? 'books' : route === 'session' ? 'today' : route;
   return (
-    <div className="shell">
-      <header className="bar">
-        <BackToNexo />
-        <a className="brand" href="#/today">
-          JLPT
-        </a>
-        <nav className="tabs" aria-label="Main">
-          <a href="#/today">Dojo</a>
-          <a href="#/workbooks" aria-current={tab === 'today' ? 'page' : undefined}>
-            Workbooks
-          </a>
-          <a href="#/books" aria-current={tab === 'books' ? 'page' : undefined}>
-            Books
-          </a>
-        </nav>
-        <span className="eco-sync" data-state={sync === 'ok' ? undefined : sync} title={SYNC_LABEL[sync]}>
-          <span className="sr">{SYNC_LABEL[sync]}</span>
-        </span>
-      </header>
+    <Frame tab={route === 'books' || route === 'book' ? 'books' : 'workbooks'} sync={sync}>
       <main className="main">{children}</main>
       {route === 'books' && (
         <footer className="foot muted small">
@@ -55,6 +30,6 @@ export function Shell({
           <span className="num">v{__APP_VERSION__}</span>
         </footer>
       )}
-    </div>
+    </Frame>
   );
 }

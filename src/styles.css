@@ -4,10 +4,11 @@
  * The app uses the shared neutrals as they are and maps one brand colour, a
  * deep teal, onto the --eco-brand slots. Green and red keep their one meaning
  * everywhere in the family: at or above the 75% pass line, below it.
- * No fixed bars at the bottom: with a phone keyboard open there is nothing to
- * cover the score fields, which are in normal flow.
+ * The three tabs sit at the bottom on a phone and in the header from 760 px.
+ * With a phone keyboard open they step aside, so nothing covers a field.
  */
 :root {
+  --eco-nav-height: 60px;
   --eco-brand: #0f6b5c;      /* 6.3:1 on surface */
   --eco-brand-ink: #0f6b5c;
   --eco-on-brand: #ffffff;
@@ -83,22 +84,57 @@ input:focus { border-color: var(--eco-brand); }
   font-weight: 800; letter-spacing: 0.04em; text-decoration: none; color: var(--eco-ink);
   min-block-size: var(--eco-target); display: inline-flex; align-items: center;
 }
-.tabs { display: flex; gap: var(--eco-space-2); margin-inline-start: auto; }
-.tabs a {
-  display: inline-flex; align-items: center; min-block-size: var(--eco-target);
-  padding: 0 var(--eco-space-5); border-radius: var(--eco-r-pill);
-  color: var(--eco-ink-2); text-decoration: none; font-weight: 600; font-size: 15px;
-}
-.tabs a[aria-current='page'] { background: var(--accent-wash); color: var(--eco-brand-ink); }
+.bar__gap { flex: 1; }
 .bar .eco-sync { min-inline-size: 12px; justify-content: center; }
+.today {
+  display: inline-flex; align-items: center; gap: var(--eco-space-3); min-block-size: var(--eco-target);
+  padding-inline: var(--eco-space-4); border-radius: var(--eco-r-pill);
+  color: var(--eco-ink-2); text-decoration: none; font-size: 15px;
+}
+.today b { color: var(--eco-ink); }
+.today circle { fill: none; stroke-width: 3; }
+.today__track { stroke: var(--eco-line); }
+.today__fill { stroke: var(--eco-brand); transition: stroke-dasharray var(--eco-dur-in) var(--eco-ease); }
+.today__tick { fill: none; stroke: var(--eco-brand-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar {
+  position: fixed; inset: auto 0 0; z-index: var(--eco-z-nav);
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  background: var(--eco-surface); border-block-start: 1px solid var(--eco-line);
+}
+.tabbar a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  block-size: calc(var(--eco-nav-height) - 1px);
+  color: var(--eco-muted); text-decoration: none; font-size: var(--eco-fs-kicker); font-weight: 600;
+}
+.tabbar svg { inline-size: 56px; block-size: 28px; padding: 2px 16px; border-radius: var(--eco-r-pill); }
+.tabbar a[aria-current='page'] { color: var(--eco-brand-ink); }
+.tabbar a[aria-current='page'] svg { background: var(--accent-wash); }
+.tabbar a:focus-visible { outline-offset: -3px; }
+@media (max-height: 520px) and (max-width: 759px) {
+  .shell:has(:is(input:not([type='checkbox'], [type='radio'], [type='file']), textarea):focus) { --eco-nav-height: 0px; }
+  .shell:has(:is(input:not([type='checkbox'], [type='radio'], [type='file']), textarea):focus) .tabbar { display: none; }
+}
+@media (min-width: 760px) {
+  :root { --eco-nav-height: 0px; }
+  .tabbar {
+    inset: 0 auto auto 50%; transform: translateX(-50%); display: flex; gap: var(--eco-space-2);
+    align-items: center; block-size: 56px; background: none; border: 0; padding: 0;
+  }
+  .tabbar a { flex-direction: row; gap: var(--eco-space-3); block-size: var(--eco-target); padding-inline: var(--eco-space-6); border-radius: var(--eco-r-pill); font-size: 15px; color: var(--eco-ink-2); }
+  .tabbar svg { inline-size: 20px; block-size: 20px; padding: 0; }
+  .tabbar a[aria-current='page'] { background: var(--accent-wash); }
+  .tabbar a[aria-current='page'] svg { background: none; }
+}
 .main {
   flex: 1; inline-size: 100%; max-inline-size: 640px; margin: 0 auto;
-  padding: var(--eco-space-7) var(--eco-gutter) calc(var(--eco-space-10) + env(safe-area-inset-bottom, 0px));
+  padding: var(--eco-space-7) var(--eco-gutter) calc(var(--eco-space-9) + var(--eco-nav-height) + env(safe-area-inset-bottom, 0px));
 }
+.shell:has(.foot) .main { padding-block-end: var(--eco-space-7); }
 .foot {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--eco-space-5);
   max-inline-size: 640px; inline-size: 100%; margin: 0 auto;
-  padding: 0 var(--eco-gutter) calc(var(--eco-space-8) + env(safe-area-inset-bottom, 0px));
+  padding: 0 var(--eco-gutter) calc(var(--eco-space-8) + var(--eco-nav-height) + env(safe-area-inset-bottom, 0px));
 }
 .link { background: none; border: 0; padding: 0 var(--eco-space-2); min-block-size: var(--eco-target); color: var(--eco-brand-ink); text-decoration: underline; cursor: pointer; }
 
@@ -242,7 +278,7 @@ a.row-btn { grid-template-columns: 1fr auto auto 3.2em; }
 .try > .num:first-child { font-weight: 700; min-inline-size: 3.2em; }
 
 /* ---------- sign-in gate ---------- */
-.gate { min-block-size: 100dvh; display: grid; place-items: center; padding: var(--eco-gutter); }
+.gate { flex: 1; display: grid; place-items: center; padding: var(--eco-gutter); padding-block-end: calc(var(--eco-nav-height) + var(--eco-gutter)); }
 .gate__card { display: flex; flex-direction: column; gap: var(--eco-space-6); max-inline-size: 26rem; inline-size: 100%; }
 
 /* ---------- Back to Nexo chip (Kanjiba's look, shared) ---------- */
@@ -253,9 +289,9 @@ a.row-btn { grid-template-columns: 1fr auto auto 3.2em; }
   color: var(--text); font-size: 0.85rem; font-weight: 600; text-decoration: none;
 }
 .eco-back:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .btn, .eco-back, .row-btn { transition: none; } }
 
 @media (max-width: 360px) {
-  .tabs a { padding: 0 var(--eco-space-4); }
   .score { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .score__pct { grid-column: 1 / -1; text-align: start; }
 }

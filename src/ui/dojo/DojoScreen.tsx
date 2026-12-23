@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
+import { DOJO_SYNC_EVENT, dojoSyncStatus, type DojoSyncStatus } from '../../storage/dojo';
+import { Frame, type SyncState } from '../Frame';
 import { createPortal } from 'react-dom';
 import { mountDojo } from './engine';
 import { TodayStrip, type DojoAccount } from './TodayStrip';
 import './dojo.css';
 
+const SYNC: Record<DojoSyncStatus, SyncState | undefined> = { device: undefined, waiting: 'pending', pending: 'pending', synced: 'ok' };
+
 /**
  * The Dojo: the dataset is a separate precached chunk, loaded once.
  * `view` pins one view, for the preview harness. `account` and `onSignIn` feed
- * the today strip under the filters (TodayStrip.tsx), rendered into the
- * engine's `#tslot`.
+ * the lines under the question (TodayStrip.tsx), rendered into the engine's
+ * `#tslot`.
  */
 export function DojoScreen({
   view,
@@ -25,6 +29,12 @@ export function DojoScreen({
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [sync, setSync] = useState(dojoSyncStatus);
+  useEffect(() => {
+    const on = () => setSync(dojoSyncStatus());
+    window.addEventListener(DOJO_SYNC_EVENT, on);
+    return () => window.removeEventListener(DOJO_SYNC_EVENT, on);
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -68,11 +78,11 @@ export function DojoScreen({
   }, [text, view]);
 
   return (
-    <>
-      <div className="dojo" ref={host}>
+    <Frame tab="dojo" sync={SYNC[sync]}>
+      <main className="dojo" ref={host}>
         {text === null && <p className="empty">{failed ? 'The dataset did not load. Reload to try again.' : 'Loading…'}</p>}
-      </div>
+      </main>
       {slot && createPortal(<TodayStrip account={account} onSignIn={onSignIn} />, slot)}
-    </>
+    </Frame>
   );
 }

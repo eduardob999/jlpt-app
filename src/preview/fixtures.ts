@@ -3,7 +3,8 @@
  * enters this public repo.
  */
 import { catalog, emptyBook, recordPractice, setRanges, type JlptBook, type Level, type Modality } from '../domain/book';
-import type { EcoStudyPlan } from '../eco/contract';
+import { dayKey, emptyState, type DojoState } from '../domain/dojo';
+import { tokyoDay, type EcoStudyPlan } from '../eco/contract';
 
 // Thu 2026-12-10 19:30 Tokyo.
 export const NOW = Date.UTC(2026, 11, 10, 10, 30);
@@ -83,4 +84,40 @@ export function samplePdf(pages: number): Blob {
   for (let id = 1; id < objs.length; id++) out += `${String(offsets[id]).padStart(10, '0')} 00000 n \n`;
   out += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return new Blob([out], { type: 'application/pdf' });
+}
+
+/** Invented Dojo progress: eleven weeks of practice, `done` answers today. Pattern ids come from the shipped dataset. */
+export function fixtureDojo(ids: { id: string; cluster: string }[], done: number, now = Date.now()): DojoState {
+  const s = emptyState();
+  const hist: Record<string, number> = {};
+  const right: Record<string, number> = {};
+  for (let i = 0; i < 77; i++) {
+    const n = i === 0 ? done : i % 9 === 5 || i > 60 ? 0 : [45, 52, 18, 45, 80, 31, 45][i % 7]!;
+    if (!n) continue;
+    const d = tokyoDay(now - i * DAY);
+    hist[d] = n;
+    if (i < 40) right[d] = Math.round(n * (0.62 + (i % 5) * 0.06));
+  }
+  ids.slice(0, 220).forEach(({ id, cluster }, i) => {
+    const seen = 1 + ((i * 7) % 9);
+    const w = i % 6 === 0 ? Math.ceil(seen * 0.6) : i % 4 === 0 ? 1 : 0;
+    s.items['p:' + id] = { s: seen, c: seen - w, w, k: w ? i % 2 : Math.min(seen, 4), d: w > 2 ? w - 1 : 0 };
+    const c = s.clusters[cluster] ?? (s.clusters[cluster] = { s: 0, c: 0 });
+    c.s += seen;
+    c.c += seen - w;
+  });
+  const other: [string, number, number][] = [
+    ['g:g01a', 40, 24], ['s:x', 60, 47], ['c:x', 52, 30], ['e:x', 18, 13], ['st:x', 33, 19], ['eq:x', 12, 10], ['h:x', 30, 21],
+  ];
+  for (const [k, n, c] of other) s.items[k] = { s: n, c, w: n - c, k: 0, d: 0 };
+  const weak = ids.filter((_, i) => i < 220 && i % 6 === 0).map((x) => 'p:' + x.id);
+  const m = Object.fromEntries(weak.slice(4, 12).map((k, i) => [k, i === 0 ? 2 : 1]));
+  return {
+    ...s,
+    hist,
+    right,
+    miss: { connection: 31, meaning: 24, main_clause: 17, order: 14, formality: 9, vocab: 9 },
+    day: done ? { d: dayKey(now), n: done, c: done - 9, m } : {},
+    la: now - 60_000,
+  };
 }

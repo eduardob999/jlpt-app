@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
  * Hash routes, the deep links Nexo uses (CONTRACT 10.2):
  * `#/today` (the Dojo), `#/books`, `#/book/<id>`, plus `#/session` for the
  * workbook practice in progress and `#/workbooks` for the workbook plan.
- * Dojo views are `#/d/<view>`; an empty or unknown hash is the Dojo.
+ * Dojo views are `#/d/<view>`, and `#/d/map/<pattern id>` opens that pattern's card; an empty or unknown hash is the Dojo.
  */
 export type Route =
   | { name: 'dojo'; view: string }
@@ -32,6 +32,17 @@ export function isDojoHash(hash: string): boolean {
 export function dojoView(hash: string): string {
   const m = /^#\/?d\/([a-z]+)/.exec(hash);
   return m?.[1] ?? 'mix';
+}
+
+/** The item a Dojo hash names after its view, as in `#/d/map/n2_ni_shitemo`; null when none. */
+export function dojoArg(hash: string): string | null {
+  const m = /^#\/?d\/[a-z]+\/([^/?]+)/.exec(hash);
+  if (!m?.[1]) return null;
+  try {
+    return decodeURIComponent(m[1]);
+  } catch {
+    return null;
+  }
 }
 
 export function useRoute(): Route {

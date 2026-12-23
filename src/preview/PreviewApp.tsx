@@ -1,9 +1,10 @@
 import { DojoScreen } from '../ui/dojo/DojoScreen';
 import { useEffect, useState } from 'react';
-import { SignInScreen } from '../App';
+import { NotConfigured, SignInScreen } from '../App';
 import { proposeNext, recordPractice, type JlptBook } from '../domain/book';
 import { tokyoDay, type EcoStudyPlan } from '../eco/contract';
-import { setDojoPlan } from '../storage/dojo';
+import { buildDataset } from '../domain/dojo';
+import { saveDojoState, setDojoPlan } from '../storage/dojo';
 import type { SessionDraft, Step } from '../storage/draft';
 import { putPdf } from '../storage/pdfs';
 import { Book } from '../ui/Book';
@@ -11,7 +12,7 @@ import { Books } from '../ui/Books';
 import { Session, newDraft } from '../ui/Session';
 import { Shell } from '../ui/Shell';
 import { Today } from '../ui/Today';
-import { NOW, fixtureBooks, fixturePlan, samplePdf } from './fixtures';
+import { NOW, fixtureBooks, fixtureDojo, fixturePlan, samplePdf } from './fixtures';
 
 /**
  * Renders each screen from fixtures, signed out, for `npm run ui`.
@@ -19,6 +20,7 @@ import { NOW, fixtureBooks, fixturePlan, samplePdf } from './fixtures';
  */
 export const SCREENS = [
   'signin',
+  'workbooks-off',
   'today',
   'today-plan',
   'setup',
@@ -38,11 +40,91 @@ export const SCREENS = [
   'dojo-vocab',
   'dojo-map',
   'dojo-data',
+  'dojo-connect',
+  'dojo-sieve',
+  'dojo-ladder',
+  'dojo-errors',
+  'dojo-exam',
+  'dojo-diff',
+  'dojo-rules',
+  'dojo-tables',
+  'dojo-panic',
+  'dojo-weak',
+  'dojo-today',
+  'dojo-stats',
+  'dojo-start',
+  'dojo-right',
+  'dojo-wrong',
+  'dojo-star-done',
+  'dojo-views',
+  'dojo-filter',
+  'dojo-map-filter',
+  'dojo-card',
 ] as const;
 
 function draftAt(book: JlptBook, step: Step, extra: Partial<SessionDraft> = {}): SessionDraft {
   const d = newDraft(book, NOW - 14 * 60_000 - 32_000);
   return { ...d, step, answeredAt: step === 'questions' ? null : NOW - 60_000, ...extra };
+}
+
+/** Screens that need more than their first render: the view, and what is tapped to get there. */
+const SCRIPTED: Record<string, { view: string; run: (tap: (sel: string) => Promise<boolean>) => Promise<void> }> = {
+  'dojo-start': { view: 'today', run: async () => {} },
+  'dojo-right': { view: 'duel', run: (tap) => answerUntil(tap, true) },
+  'dojo-wrong': { view: 'duel', run: (tap) => answerUntil(tap, false) },
+  'dojo-star-done': {
+    view: 'star',
+    run: async (tap) => {
+      for (let i = 0; i < 4; i++) await tap('[data-ch]:not(:disabled)');
+      await tap('#chk');
+    },
+  },
+  'dojo-views': { view: 'mix', run: async (tap) => void (await tap('#vbtn')) },
+  'dojo-filter': { view: 'mix', run: async (tap) => void (await tap('#fbtn')) },
+  'dojo-map-filter': { view: 'map', run: async (tap) => void (await tap('#fbtn')) },
+  'dojo-card': { view: 'today', run: async (tap) => void (await tap('.mrow[data-open]')) },
+};
+
+async function answerUntil(tap: (sel: string) => Promise<boolean>, right: boolean): Promise<void> {
+  for (let i = 0; i < 30; i++) {
+    await tap('.opt');
+    if (!document.querySelector('.opt.bad') === right) return;
+    await tap('#nxt');
+  }
+}
+
+/** A Dojo view over invented progress, tapped into the state the name asks for. */
+function DojoPreview({ name }: { name: string }) {
+  const script = SCRIPTED[name];
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    document.documentElement.dataset.previewBusy = '1';
+    // The same questions every time, so two renders can be compared.
+    let seed = 7;
+    Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    void import('../data/dojo-dataset.md?raw').then(({ default: text }) => {
+      const ps = buildDataset(text).patterns.filter((p) => p.level !== 'N1' && p.full);
+      saveDojoState(fixtureDojo(ps, name === 'dojo-start' ? 0 : name === 'dojo-weak' ? 21 : 45));
+      setReady(true);
+    });
+  }, [name]);
+  useEffect(() => {
+    if (!ready) return;
+    const tap = async (sel: string) => {
+      for (let i = 0; i < 60; i++) {
+        const el = document.querySelector<HTMLElement>(sel);
+        if (el) {
+          el.click();
+          await new Promise((r) => setTimeout(r, 20));
+          return true;
+        }
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      return false;
+    };
+    void (script?.run(tap) ?? Promise.resolve()).then(() => delete document.documentElement.dataset.previewBusy);
+  }, [ready, script]);
+  return ready ? <DojoScreen view={script?.view ?? name.slice(5)} account="in" /> : null;
 }
 
 export function PreviewApp() {
@@ -102,6 +184,8 @@ export function PreviewApp() {
   if (name === 'signin') return <SignInScreen onSignIn={() => {}} error={null} />;
   if (name === 'dojo-mix') return <DojoScreen view="mix" account="out" onSignIn={() => Promise.resolve()} />;
   if (name === 'dojo-mix-in') return <DojoScreen view="mix" account="in" />;
+  if (name === 'workbooks-off') return <NotConfigured tab="workbooks" />;
+  if (name in SCRIPTED || ['dojo-weak', 'dojo-today', 'dojo-stats', 'dojo-map', 'dojo-panic'].includes(name)) return <DojoPreview name={name} />;
   if (name.startsWith('dojo-')) return <DojoScreen view={name.slice(5)} />;
 
   const route = name.startsWith('book') ? (name === 'books' ? 'books' : 'book') : name.startsWith('today') ? 'today' : 'session';

@@ -31,10 +31,10 @@ export function Today({ books, plan, draft, now, onStart, onResume }: Props) {
     <section className="screen" aria-labelledby="today-title">
       <header className="screen__head">
         <h1 id="today-title" className="title">
-          Today
+          Workbooks
         </h1>
         <p className="lede num">
-          {`${t.done} of ${t.target} section${t.target === 1 ? '' : 's'} done`}
+          {`${t.done} of ${t.target} section${t.target === 1 ? '' : 's'} done today`}
         </p>
         {t.target > 0 && (
           <div className="eco-rail" aria-hidden="true">
