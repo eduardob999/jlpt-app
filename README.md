@@ -3,7 +3,7 @@
 Offline-first PWA for JLPT practice. The opening screen is the **Dojo**: grammar,
 vocabulary and keigo drills from N5 to N2 (twin duels, sieve, connection, cluster
 sort, formality ladder, error hunt, ★ ordering, exam sim), with a map, diff and
-radar of what you miss. It needs no account; progress stays on the device for now.
+stats of what you miss. It needs no account; progress stays on the device for now.
 The **Workbooks** tab tracks paper workbooks, N5 to N1, one section at a time.
 Live at <https://eduardob999.github.io/jlpt-app/>. It replaces the
 `japanese-grammar` command-line tool and keeps its rules: pick a book, answer a

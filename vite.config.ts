@@ -84,6 +84,8 @@ export default defineConfig({
   base,
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [react(), serviceWorkerManifest()],
+  // A regex engine Firestore bundles for queries this app never writes: see src/shims/re2js.ts.
+  resolve: { alias: { re2js: resolve(import.meta.dirname, 'src/shims/re2js.ts') } },
   build: { target: 'es2022', sourcemap: true },
   server: { port: 5230 },
 });
