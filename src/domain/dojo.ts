@@ -333,8 +333,8 @@ export interface DojoState {
   /** Misses by the dimension that decided the question. */
   miss: Record<string, number>;
   clusters: Record<string, { s: number; c: number }>;
-  /** Answers today; `d` is the local day key. */
-  day: { d?: string; n?: number; c?: number };
+  /** Answers today; `d` is the local day key. `m` counts today's misses per item key (added 2026-12-24). */
+  day: { d?: string; n?: number; c?: number; m?: Record<string, number> };
   prefs: Prefs;
   /** Patterns in the compare tray, at most 4. */
   diff: string[];
@@ -344,15 +344,20 @@ export interface DojoState {
   r?: number;
   /** Answers per Asia/Tokyo day (`YYYY-MM-DD`), the last HIST_DAYS days. Nexo's counts read it. */
   hist?: Record<string, number>;
+  /**
+   * Right answers per Asia/Tokyo day, the same keys as `hist`. Added 2026-12-24: a day in
+   * `hist` without an entry here was answered before it existed, so its share right is unknown.
+   */
+  right?: Record<string, number>;
   /** Last answer, ms. */
   la?: number;
 }
 
 /** Days of answer history kept in `hist`. */
-export const HIST_DAYS = 120;
+export const HIST_DAYS = 126;
 
 export function emptyState(): DojoState {
-  return { items: {}, miss: {}, clusters: {}, day: {}, prefs: { cap: 2, only: false, miss: false }, diff: [], hist: {} };
+  return { items: {}, miss: {}, clusters: {}, day: {}, prefs: { cap: 2, only: false, miss: false }, diff: [], hist: {}, right: {} };
 }
 
 /** An item still counts as missed until it has been answered right twice in a row. */
@@ -405,12 +410,22 @@ export function recordAnswer(
   if (state.day.d !== today) state.day = { d: today, n: 0, c: 0 };
   state.day.n = (state.day.n ?? 0) + 1;
   if (ok) state.day.c = (state.day.c ?? 0) + 1;
+  else {
+    // One key per miss: the pattern when the question is about one, else the item asked.
+    const k = keys.find((x) => x?.startsWith('p:')) ?? keys.find((x) => !!x);
+    const m = state.day.m ?? (state.day.m = {});
+    if (k) m[k] = (m[k] ?? 0) + 1;
+  }
   if (at !== undefined) {
     const hist = state.hist ?? (state.hist = {});
     const d = tokyoDay(at);
+    const right = state.right ?? (state.right = {});
+    // A day that started before `right` existed stays unknown rather than half counted.
+    if (right[d] !== undefined || !hist[d]) right[d] = (right[d] ?? 0) + (ok ? 1 : 0);
     hist[d] = (hist[d] ?? 0) + 1;
     const oldest = tokyoDay(at - HIST_DAYS * 86_400_000);
     for (const k of Object.keys(hist)) if (k < oldest) delete hist[k];
+    for (const k of Object.keys(right)) if (k < oldest) delete right[k];
     state.la = Math.max(state.la ?? 0, at);
   }
 }
@@ -421,7 +436,7 @@ export function reviveState(raw: unknown): DojoState {
   if (!raw || typeof raw !== 'object') return base;
   const r = raw as Partial<DojoState>;
   const prefs = { ...base.prefs, ...(r.prefs ?? {}) };
-  prefs.cap = Math.min(5, Math.max(2, Number(prefs.cap) || 2));
+  prefs.cap = Math.min(5, Math.max(1, Number(prefs.cap) || 2));
   return {
     ...base,
     ...r,
@@ -432,5 +447,6 @@ export function reviveState(raw: unknown): DojoState {
     prefs,
     diff: Array.isArray(r.diff) ? r.diff.slice(0, 4) : [],
     hist: r.hist && typeof r.hist === 'object' && !Array.isArray(r.hist) ? { ...r.hist } : {},
+    right: r.right && typeof r.right === 'object' && !Array.isArray(r.right) ? { ...r.right } : {},
   };
 }

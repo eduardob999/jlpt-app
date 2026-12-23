@@ -15,22 +15,48 @@ import {
   type EcoStudyPlan,
   type EcoSummary,
   type EcoSummaryExtras,
+  type EcoSummaryInsight,
 } from '../eco/contract.ts';
 import type { DojoState } from './dojo.ts';
+import { accuracy30, ecoHistory } from './dojoStats.ts';
+import { weakSpots } from './dojoWeak.ts';
 import { OWN_QUESTIONS_PER_DAY, dojoStreak, dojoToday, dojoWeek } from './dojoToday.ts';
 import { nextTokyoMidnight } from './today.ts';
 
-export type JlptEcoSummary = EcoSummary & EcoSummaryExtras;
+export type JlptEcoSummary = EcoSummary & EcoSummaryExtras & EcoSummaryInsight;
+
+/** Pattern text and meaning by id; the dataset loads with the Dojo, so a summary can be built without it. */
+export type PatternLabel = (id: string) => { pattern: string; meaning: string } | undefined;
 
 export const TODAY_HREF = `${ECO_JLPT.base}?from=nexo#/today`;
 export const BOOKS_HREF = `${ECO_JLPT.base}?from=nexo#/books`;
 export const WORKBOOKS_HREF = `${ECO_JLPT.base}?from=nexo#/workbooks`;
 
+/** Opens one pattern's card. */
+export const patternHref = (id: string): string => `${ECO_JLPT.base}?from=nexo#/d/map/${encodeURIComponent(id)}`;
+
+/** The v1.2 `weak` list: up to 5 patterns he misses most, each linking to its card. */
+export function ecoWeak(dojo: DojoState, label: PatternLabel): NonNullable<EcoSummaryInsight['weak']> {
+  const out: NonNullable<EcoSummaryInsight['weak']> = [];
+  for (const w of weakSpots(dojo)) {
+    const p = label(w.id);
+    if (!p) continue;
+    out.push({ label: p.pattern, note: `${p.meaning} · missed ${w.wrong} of ${w.seen}`, href: patternHref(w.id) });
+    if (out.length === 5) break;
+  }
+  return out;
+}
+
+/**
+ * `weak` is passed in because it needs the dataset; left out when unknown.
+ * No `forecast`: the Dojo has no review schedule, so nothing falls due on a date.
+ */
 export function buildEcoSummary(
   dojo: DojoState,
   plan: EcoStudyPlan | null,
   now: number,
   appVersion: string,
+  weak?: EcoSummaryInsight['weak'],
 ): JlptEcoSummary {
   const t = dojoToday(dojo, plan, now);
   const dueNow = Math.max(0, t.target - t.done);
@@ -58,6 +84,9 @@ export function buildEcoSummary(
     todayTarget: t.target,
     todayDone: t.done,
     planDay: t.planDay,
+    history: ecoHistory(dojo, now),
+    accuracy30: accuracy30(dojo, now),
+    ...(weak ? { weak } : {}),
   };
 }
 

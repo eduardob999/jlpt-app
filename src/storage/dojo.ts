@@ -5,6 +5,7 @@
  * with `users/{uid}/jlptDojo/progress`.
  */
 import { reviveState, type DojoState } from '../domain/dojo';
+import type { PatternLabel } from '../domain/ecoSummary';
 import type { EcoStudyPlan } from '../eco/contract';
 
 const KEY = 'jlpt:dojo';
@@ -17,8 +18,18 @@ export const DOJO_MERGED_EVENT = 'jlpt:dojo-merged';
 export type DojoSyncStatus = 'device' | 'waiting' | 'pending' | 'synced';
 let syncStatus: DojoSyncStatus = 'device';
 export const dojoSyncStatus = (): DojoSyncStatus => syncStatus;
+export const DOJO_SYNC_EVENT = 'jlpt:dojo-sync';
 export function setDojoSyncStatus(s: DojoSyncStatus): void {
+  if (s === syncStatus) return;
   syncStatus = s;
+  window.dispatchEvent(new CustomEvent(DOJO_SYNC_EVENT));
+}
+
+/** Pattern names from the loaded dataset, for the Nexo summary; null until the Dojo has been opened. */
+let labels: PatternLabel | null = null;
+export const dojoLabels = (): PatternLabel | null => labels;
+export function setDojoLabels(fn: PatternLabel): void {
+  labels = fn;
 }
 
 /** Nexo's plan doc as last seen (signed in only); the Dojo header shows its target. */

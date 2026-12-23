@@ -117,13 +117,13 @@ describe('recordAnswer', () => {
     expect(s.items['p:a']).toEqual({ s: 4, c: 3, w: 1, k: 0, d: 1 });
     expect(s.miss).toEqual({ connection: 1 });
     expect(s.clusters['time']).toEqual({ s: 1, c: 0 });
-    expect(s.day).toEqual({ d: '2026-12-11', n: 4, c: 3 });
+    expect(s.day).toEqual({ d: '2026-12-11', n: 4, c: 3, m: { 'p:a': 1 } });
   });
   it('starts a new day count on a new day', () => {
     const s = emptyState();
     recordAnswer(s, ['x'], true, {}, '2026-12-11');
     recordAnswer(s, ['x'], false, { guess: true }, '2026-12-12');
-    expect(s.day).toEqual({ d: '2026-12-12', n: 1, c: 0 });
+    expect(s.day).toEqual({ d: '2026-12-12', n: 1, c: 0, m: { x: 1 } });
     expect(s.items['x']?.d).toBe(0);
   });
 });

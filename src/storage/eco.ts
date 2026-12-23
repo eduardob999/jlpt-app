@@ -1,7 +1,7 @@
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
-import { loadDojoState } from './dojo';
-import { buildEcoSummary, shouldWriteEco, type EcoMemo, type EcoWriteReason, type JlptEcoSummary } from '../domain/ecoSummary';
+import { dojoLabels, loadDojoState } from './dojo';
+import { buildEcoSummary, ecoWeak, shouldWriteEco, type EcoMemo, type EcoWriteReason, type JlptEcoSummary } from '../domain/ecoSummary';
 import { isEcoSummary, type EcoStudyPlan } from '../eco/contract';
 
 /**
@@ -39,8 +39,13 @@ export function maybeWriteEco(
   now = Date.now(),
 ): JlptEcoSummary | null {
   try {
-    const summary = buildEcoSummary(loadDojoState(), plan, now, __APP_VERSION__);
-    if (!isEcoSummary(summary) || !shouldWriteEco(reason, readMemo(), summary, now)) return null;
+    const dojo = loadDojoState();
+    const memo = readMemo();
+    // On the workbook screens the dataset is not loaded: keep the list this device last wrote.
+    const labels = dojoLabels();
+    const weak = labels ? ecoWeak(dojo, labels) : memo?.last?.weak;
+    const summary = buildEcoSummary(dojo, plan, now, __APP_VERSION__, weak);
+    if (!isEcoSummary(summary) || !shouldWriteEco(reason, memo, summary, now)) return null;
     writeMemo({ at: now, last: summary });
     void setDoc(doc(db, 'users', uid, 'eco', 'jlpt'), JSON.parse(JSON.stringify(summary))).catch((e: unknown) => {
       console.warn('[eco] Summary write failed; it will be retried on the next trigger.', e);

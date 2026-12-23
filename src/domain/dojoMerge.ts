@@ -32,8 +32,8 @@ export function mergeStates(aIn: DojoState, bIn: DojoState): DojoState {
   const b = reviveState(bIn);
   const aOut = wipedBy(a, b);
   const bOut = wipedBy(b, a);
-  const A = aOut ? { ...a, items: {}, miss: {}, clusters: {}, day: {}, hist: {} } : a;
-  const B = bOut ? { ...b, items: {}, miss: {}, clusters: {}, day: {}, hist: {} } : b;
+  const A = aOut ? { ...a, items: {}, miss: {}, clusters: {}, day: {}, hist: {}, right: {} } : a;
+  const B = bOut ? { ...b, items: {}, miss: {}, clusters: {}, day: {}, hist: {}, right: {} } : b;
 
   const items: Record<string, ItemStat> = {};
   for (const [k, v] of Object.entries(A.items)) items[k] = { ...v };
@@ -59,6 +59,17 @@ export function mergeStates(aIn: DojoState, bIn: DojoState): DojoState {
   const hist: Record<string, number> = { ...(A.hist ?? {}) };
   for (const [k, v] of Object.entries(B.hist ?? {})) hist[k] = Math.max(num(hist[k]), num(v));
 
+  // Right answers follow the copy whose count for that day was kept, so the pair stays consistent.
+  const right: Record<string, number> = {};
+  for (const k of Object.keys(hist)) {
+    const an = num(A.hist?.[k]);
+    const bn = num(B.hist?.[k]);
+    const ar = A.right?.[k];
+    const br = B.right?.[k];
+    const v = an > bn ? ar : bn > an ? br : ar === undefined ? br : br === undefined ? ar : Math.max(num(ar), num(br));
+    if (v !== undefined) right[k] = num(v);
+  }
+
   // Settings follow whichever copy was saved last; on a tie, the first.
   const newer = num(b.t) > num(a.t) ? b : a;
   const out: DojoState = {
@@ -69,6 +80,7 @@ export function mergeStates(aIn: DojoState, bIn: DojoState): DojoState {
     prefs: { ...newer.prefs },
     diff: [...newer.diff],
     hist,
+    right,
   };
   const t = Math.max(num(a.t), num(b.t));
   const r = Math.max(num(a.r), num(b.r));
@@ -99,7 +111,7 @@ export function sameProgress(a: DojoState, b: DojoState): boolean {
 
 function canon(s: DojoState): unknown {
   const sort = <T,>(o: Record<string, T>): [string, T][] => Object.entries(o).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0));
-  return [sort(s.items), sort(s.miss), sort(s.clusters), s.day, s.prefs, s.diff, s.r ?? 0, sort(s.hist ?? {}), s.la ?? 0];
+  return [sort(s.items), sort(s.miss), sort(s.clusters), s.day, s.prefs, s.diff, s.r ?? 0, sort(s.hist ?? {}), s.la ?? 0, sort(s.right ?? {})];
 }
 
 /**
