@@ -2,13 +2,25 @@ import { describe, expect, it } from 'vitest';
 import type { EcoStudyPlan } from '../eco/contract';
 import { dayKey, emptyState, recordAnswer } from './dojo';
 import { mergeStates } from './dojoMerge';
-import { OWN_QUESTIONS_PER_DAY, dojoDoneOn, dojoStreak, dojoToday, dojoWeek, planTarget } from './dojoToday';
+import { OWN_QUESTIONS_PER_DAY, answerTime, dojoDoneOn, dojoStreak, dojoToday, dojoWeek, planTarget } from './dojoToday';
 
 const NOW = Date.UTC(2026, 11, 11, 3, 0); // 12:00 Tokyo
 const DAY = 86_400_000;
 const app = (minutes: number, maxItems: number) => ({ minutes, maxItems, maxNew: 0, slot: null, focus: null, note: '' });
 const plan = (minutes: number, maxItems: number, day = '2026-12-11'): EcoStudyPlan => ({
   v: 1, kind: 'plan', day, updatedAt: NOW, minutes: 30, apps: { jlpt: app(minutes, maxItems) },
+});
+
+describe('answerTime', () => {
+  const before = Date.UTC(2026, 11, 31, 14, 59); // 23:59 Tokyo
+  const after = before + 2 * 60_000;
+  it('keeps an answer on the day it was given when he moves on after midnight', () => {
+    expect(answerTime(dayKey(before), before, after)).toBe(before);
+  });
+  it('does not reset a count that already began today', () => {
+    expect(answerTime(dayKey(after), before, after)).toBe(after);
+    expect(answerTime(dayKey(before), undefined, after)).toBe(after);
+  });
 });
 
 describe('planTarget', () => {

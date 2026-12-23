@@ -6,7 +6,7 @@
  * filter) live in src/domain/dojo.ts; storage is src/storage/dojo.ts.
  */
 import { buildDataset, dayKey, inCap as domainInCap, isMissed, list, nn, norm, normDim, recordAnswer, uniq } from '../../domain/dojo';
-import { dojoDoneOn, dojoStreak, dojoToday, dojoWeek } from '../../domain/dojoToday';
+import { answerTime, dojoDoneOn, dojoStreak, dojoToday, dojoWeek } from '../../domain/dojoToday';
 import { accuracy30, byKind, byLevel, clusterMastery, heatWeeks } from '../../domain/dojoStats';
 import { drawWeak, missedToday, weakPool, weakSpots } from '../../domain/dojoWeak';
 import { DOJO_MERGED_EVENT, clearCustomDataset, dojoPlan, dojoSyncStatus, loadCustomDataset, loadDojoState, saveCustomDataset, saveDojoState, setDojoLabels } from '../../storage/dojo';
@@ -62,8 +62,8 @@ const doneNow=()=>dojoDoneOn(S,Date.now()),targetNow=()=>dojoToday(S,dojoPlan(),
 /* Reaching the day's target opens the recap when he moves on, not over the explanation. */
 let RECAP=false;
 function record(keys,ok,o={}){
-  const t=targetNow(),b=doneNow();
-  recordAnswer(S,keys,ok,o,today(),Date.now());
+  const t=targetNow(),b=doneNow(),at=answerTime(S.day.d,o.at,Date.now());
+  recordAnswer(S,keys,ok,o,dayKey(at),at);
   if(t>0&&b<t&&doneNow()>=t)RECAP=true;
   if(MIXING){MS.n++;if(ok)MS.c++}
   save();
@@ -134,7 +134,7 @@ let Q=null,done=false,NEXT=null,KEY=null,TM=null;
 /* An answer is saved when he moves on, so Undo can drop a mis-tap. Saving at once and
    taking it back would not work: the account merge never lowers a count. */
 let PEND=null;
-const commitPending=()=>{const f=PEND;PEND=null;if(f)f()};
+const commitPending=()=>{const f=PEND;PEND=null;if(!f)return;f();const u=$('#undo');if(u)u.hidden=true};
 const goNext=()=>advance(()=>NEXT&&NEXT());
 function undo(){const q=Q;if(!PEND||!q||!q.host)return;PEND=null;mcq(q,q.host)}
 const sess={},retry={};
@@ -164,7 +164,9 @@ function answer(i){if(done||!Q)return;done=true;clearInterval(TM);const q=Q,ok=i
   const gl=$('.gs');if(gl)gl.hidden=true;
   const ex=$('#explain');ex.innerHTML=(i<0?'<p class="trap"><b>Time is up.</b> On the real test, move on and come back.</p>':'')+(!ok&&i>=0&&q.why?whyBox(q.why(i)):'')+q.explain(i,ok);ex.hidden=false;
   const nb=$('#nxt');nb.hidden=false;nb.focus({preventScroll:true});
-  const commit=()=>{record(q.keys,ok,{dim,cluster:q.cluster,guess:g});
+  /* It counts for the day he answered it, also when he moves on after midnight. */
+  const at=Date.now();
+  const commit=()=>{record(q.keys,ok,{dim,cluster:q.cluster,guess:g,at});
     if((!ok||g)&&q.mode!=='exam')(retry[q.mode]||(retry[q.mode]=[])).push({q,due:3});
     const s=sess[q.mode]||(sess[q.mode]={n:0,c:0});s.n++;if(ok)s.c++;sessShow(q.mode)};
   /* Exam keeps real-test rules, and a timed-out answer was not a tap: both are saved at once. */

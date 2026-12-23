@@ -22,6 +22,14 @@ export function dojoDoneOn(s: DojoState, now: number): number {
   return s.day.d === dayKey(now) ? s.day.n ?? 0 : 0;
 }
 
+/**
+ * When an answer counts: the moment it was given, also if he moved on after midnight.
+ * Once today's own count has begun (another device), it goes there, so the count is not reset.
+ */
+export function answerTime(countDay: string | undefined, answeredAt: number | undefined, now: number): number {
+  return answeredAt === undefined || countDay === dayKey(now) ? now : answeredAt;
+}
+
 /** Consecutive Tokyo days with at least one answer, ending today or yesterday. */
 export function dojoStreak(s: DojoState, now: number): number {
   const has = (t: number) => dojoDoneOn(s, t) > 0;
