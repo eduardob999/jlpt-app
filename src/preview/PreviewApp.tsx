@@ -11,6 +11,7 @@ import { Book } from '../ui/Book';
 import { Books } from '../ui/Books';
 import { Session, newDraft } from '../ui/Session';
 import { Shell } from '../ui/Shell';
+import { UpdateBar } from '../ui/UpdateBar';
 import { Today } from '../ui/Today';
 import { NOW, fixtureBooks, fixtureDojo, fixturePlan, samplePdf } from './fixtures';
 
@@ -21,6 +22,7 @@ import { NOW, fixtureBooks, fixtureDojo, fixturePlan, samplePdf } from './fixtur
 export const SCREENS = [
   'signin',
   'workbooks-off',
+  'update',
   'today',
   'today-plan',
   'setup',
@@ -184,6 +186,13 @@ export function PreviewApp() {
   if (name === 'signin') return <SignInScreen onSignIn={() => {}} error={null} />;
   if (name === 'dojo-mix') return <DojoScreen view="mix" account="out" onSignIn={() => Promise.resolve()} />;
   if (name === 'dojo-mix-in') return <DojoScreen view="mix" account="in" />;
+  if (name === 'update')
+    return (
+      <>
+        <NotConfigured tab="workbooks" />
+        <UpdateBar preview />
+      </>
+    );
   if (name === 'workbooks-off') return <NotConfigured tab="workbooks" />;
   if (name in SCRIPTED || ['dojo-weak', 'dojo-today', 'dojo-stats', 'dojo-map', 'dojo-panic'].includes(name)) return <DojoPreview name={name} />;
   if (name.startsWith('dojo-')) return <DojoScreen view={name.slice(5)} />;

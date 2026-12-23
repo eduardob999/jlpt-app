@@ -484,7 +484,7 @@ function viewRules(){Q=null;const gseen=new Set();
 
 let tsub=null;
 function viewTables(){Q=null;const ks=Object.keys(D.raw).filter(k=>D.raw[k].length);if(!tsub||!ks.includes(tsub))tsub=ks[0];
-  main.innerHTML=head('tables')+`<div class="chips" id="ts">${ks.map(k=>`<button class="chip ${k===tsub?'on':''}" data-ts="${esc(k)}">${esc(k)}</button>`).join('')}</div><div class="filters"><input id="tq" type="search" placeholder="Filter rows"></div><div id="tt"></div>`;
+  main.innerHTML=head('tables')+`<div class="chips line" id="ts">${ks.map(k=>`<button class="chip ${k===tsub?'on':''}" data-ts="${esc(k)}">${esc(k)}</button>`).join('')}</div><div class="filters"><input id="tq" type="search" placeholder="Filter rows"></div><div id="tt"></div>`;
   $('#ts').onclick=e=>{const b=e.target.closest('[data-ts]');if(b){tsub=b.dataset.ts;viewTables()}};
   const draw=()=>{const rows=D.raw[tsub]||[],q=norm($('#tq').value),cols=rows.length?Object.keys(rows[0]):[];const f=rows.filter(r=>!q||norm(Object.values(r).join(' ')).includes(q));
     $('#tt').innerHTML=`<p class="mute">${f.length} rows</p><table class="stack"><thead><tr>${cols.map(c=>`<th>${esc(c.replace(/_/g,' '))}</th>`).join('')}</tr></thead><tbody>${f.map(r=>`<tr>${cols.map(c=>`<td class="jp">${/^https?:\/\//.test(r[c])?`<a href="${esc(r[c])}" target="_blank" rel="noopener">${esc(r[c])}</a>`:esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>`};
@@ -513,7 +513,7 @@ function viewToday(){Q=null;RECAP=false;const now=Date.now(),g=dojoToday(S,dojoP
 
 function viewStats(){Q=null;const now=Date.now(),ps=D.patterns.filter(p=>inCap(p.level)),cm=clusterMastery(S,ps),seen=cm.filter(x=>x.mastered+x.learning>0),acc=accuracy30(S,now),st=dojoStreak(S,now);
   const md=Object.entries(S.miss).sort((a,b)=>b[1]-a[1]),mt=md.reduce((a,x)=>a+x[1],0),lv=byLevel(S,D.patterns),kd=byKind(S).sort((a,b)=>a.right/a.seen-b.right/b.seen);
-  const dg=Object.entries(S.items).filter(([k,v])=>v.d>1&&k.startsWith('p:')&&D.byId[k.slice(2)]).sort((a,b)=>b[1].d-a[1].d).slice(0,8),wk=weakSpots(S,8).filter(w=>D.byId[w.id]);
+  const dg=Object.entries(S.items).filter(([k,v])=>v.d>1&&k.startsWith('p:')&&D.byId[k.slice(2)]).sort((a,b)=>b[1].d-a[1].d).slice(0,8),wk=weakSpots(S,5).filter(w=>D.byId[w.id]);
   const pct=x=>({label:x.label,value:x.right/x.seen,text:`${Math.round(100*x.right/x.seen)}%`,note:`${x.seen}`});
   main.innerHTML=head('stats')+tiles([['Last 7 days',dojoWeek(S,now)],['Streak',`${st} day${st===1?'':'s'}`],['Accuracy',acc===null?'–':Math.round(acc*100)+'%'],['Mastered',cm.reduce((a,x)=>a+x.mastered,0)]])+`<div class="grid2">
    <section class="panel"><h2>Answer days</h2>${heatmap(heatWeeks(S,now,targetNow()||45))}</section>

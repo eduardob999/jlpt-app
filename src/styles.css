@@ -138,6 +138,14 @@ input:focus { border-color: var(--eco-brand); }
 }
 .link { background: none; border: 0; padding: 0 var(--eco-space-2); min-block-size: var(--eco-target); color: var(--eco-brand-ink); text-decoration: underline; cursor: pointer; }
 
+.update {
+  position: fixed; z-index: var(--eco-z-update); inset-inline: var(--eco-gutter); inset-block-start: calc(56px + env(safe-area-inset-top, 0px) + var(--eco-space-3));
+  display: flex; align-items: center; gap: var(--eco-space-3); max-inline-size: 420px; margin-inline: auto;
+  padding: var(--eco-space-4) var(--eco-space-4) var(--eco-space-4) var(--eco-space-6);
+  background: var(--eco-surface); border: 1px solid var(--eco-line); border-radius: var(--eco-r-md); box-shadow: var(--eco-shadow-float);
+}
+.update span { flex: 1; font-weight: 600; }
+
 /* ---------- type ---------- */
 .screen { display: flex; flex-direction: column; gap: var(--eco-stack); }
 .screen__head { display: flex; flex-direction: column; gap: var(--eco-space-4); margin-block-end: var(--eco-space-2); }

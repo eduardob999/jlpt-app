@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { PreviewApp } from './preview/PreviewApp';
+import { UpdateBar } from './ui/UpdateBar';
 import { registerServiceWorker } from './pwa/registerServiceWorker';
 import './eco/tokens.css';
 import './styles.css';
@@ -15,6 +16,6 @@ if (!container) throw new Error('No #root element found in index.html.');
  */
 const previewing = import.meta.env.DEV && window.location.hash.startsWith('#/preview');
 
-createRoot(container).render(<StrictMode>{previewing ? <PreviewApp /> : <App />}</StrictMode>);
+createRoot(container).render(<StrictMode>{previewing ? <PreviewApp /> : <><App /><UpdateBar /></>}</StrictMode>);
 
 registerServiceWorker();

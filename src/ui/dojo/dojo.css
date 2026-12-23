@@ -257,6 +257,7 @@ flex:1;min-width:0;line-height:1.55;padding-block-end:calc(var(--foot) + 16px);o
 .dojo .vtile span{font-size:13px;color:var(--mute)}
 .dojo .vtile[aria-current]{border-color:var(--brand);background:var(--accent-wash)}
 .dojo .vtile[aria-current] b{color:var(--brand-ink)}
+.dojo .vtile[aria-current] span{color:var(--eco-ink-2)}
 .dojo .sfoot{position:sticky;bottom:0;background:var(--card);margin:10px calc(-1*var(--eco-gutter)) -16px;padding:10px var(--eco-gutter) 12px;border-top:1px solid var(--line)}
 
 /* ---------- data view and the lines under a question ---------- */
