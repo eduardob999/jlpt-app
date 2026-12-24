@@ -3,6 +3,7 @@
  * magnitude (the brand, light to dark), values in text beside every mark, and
  * a table behind the heatmap. Numbers come from domain/dojoStats.ts.
  */
+import { groupName } from '../../domain/groupName';
 import type { ClusterMastery, HeatCell } from '../../domain/dojoStats';
 
 const esc = (s: unknown): string =>
@@ -74,7 +75,7 @@ const LEGEND =
 
 function rows(ms: ClusterMastery[]): string {
   const row = (m: ClusterMastery): string =>
-    `<button type="button" class="barrow" data-cluster="${esc(m.cluster)}"><span class="bl">${esc(m.cluster)}</span><span class="bv"><b>${m.mastered}</b> <span class="mute">of ${m.total}${m.learning ? ` · ${m.learning} learning` : ''}</span></span>${masteryBar(m)}</button>`;
+    `<button type="button" class="barrow" data-cluster="${esc(m.cluster)}"><span class="bl">${esc(groupName(m.cluster))}</span><span class="bv"><b>${m.mastered}</b> <span class="mute">of ${m.total}${m.learning ? ` · ${m.learning} learning` : ''}</span></span>${masteryBar(m)}</button>`;
   const more = ms.slice(8);
   return `<p class="small mkeys">${LEGEND}</p><div class="bars">${ms.slice(0, 8).map(row).join('')}</div>${more.length ? `<details class="more"><summary>${more.length} more</summary><div class="bars">${more.map(row).join('')}</div></details>` : ''}`;
 }

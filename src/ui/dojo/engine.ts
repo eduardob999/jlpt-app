@@ -7,6 +7,7 @@
  */
 import { buildDataset, dayKey, inCap as domainInCap, isMissed, list, nn, norm, normDim, recordAnswer, uniq } from '../../domain/dojo';
 import { answerTime, dojoDoneOn, dojoStreak, dojoToday, dojoWeek } from '../../domain/dojoToday';
+import { groupName } from '../../domain/groupName';
 import { accuracy30, byKind, byLevel, clusterMastery, heatWeeks } from '../../domain/dojoStats';
 import { drawWeak, missedToday, weakPool, weakSpots } from '../../domain/dojoWeak';
 import { DOJO_MERGED_EVENT, clearCustomDataset, dojoPlan, dojoSyncStatus, loadCustomDataset, loadDojoState, saveCustomDataset, saveDojoState, setDojoLabels } from '../../storage/dojo';
@@ -84,7 +85,7 @@ const partAt=(f,i)=>{const p=String(f||'').split('…');return p[Math.min(i,p.le
 const fillBlank=(s,f)=>{const e=esc(s);let i=0;return blanks(s)?e.replace(BLANK,()=>`<mark>${esc(partAt(f,i++))}</mark>`):e+(f?` <mark>${esc(f)}</mark>`:'')};
 const plainFill=(s,f)=>{let i=0;return String(s||'').replace(BLANK,()=>partAt(f,i++))};
 const polB=p=>p.pol==='-'?'<span class="b neg">− bad</span>':p.pol==='+'?'<span class="b pos">+ good</span>':'';
-const DNA=[['level','Level',p=>p.level],['meaning','Meaning',p=>p.meaning],['cluster','Cluster',p=>p.cluster+(p.sub?' · '+p.sub:'')],['connection','Connection',p=>p.conn.map(cl).join(' ｜ ')],
+const DNA=[['level','Level',p=>p.level],['meaning','Meaning',p=>p.meaning],['cluster','Cluster',p=>groupName(p.cluster)+(p.sub?' · '+p.sub:'')],['connection','Connection',p=>p.conn.map(cl).join(' ｜ ')],
   ['formality','Formality',p=>p.form?p.form+' '+FORM[p.form]:''],['polarity','Polarity',p=>POL[p.pol]||p.pol],['main_clause','Main clause',p=>p.main.map(m=>MAIN[m]||m).join(', ')],
   ['subject','Subject',p=>p.subj],['tense','Tense',p=>p.tense],['particle','Particles',p=>p.particles],['spoken','Spoken only',p=>p.spoken?'yes':''],['nuance','Nuance',p=>p.nuance],['trap','Trap',p=>p.trap]];
 function diffTable(ps){ps=ps.filter(Boolean);if(ps.length<2)return'';
@@ -202,7 +203,7 @@ function genDuel(target){
         return h+diffTable(opts.map(o=>o.p))}}}
   if(!ps.length)return null;
   const p=wpick(ps,p=>'p:'+p.id);const opts=shuffle([p,...fillDistractors(p,shuffle(p.contrast.map(D.res)),3)].map(opt));const ans=opts.findIndex(o=>o.id===p.id);
-  return{mode:'duel',keys:['p:'+p.id],cluster:p.cluster,meta:`${p.cluster}${p.sub?' · '+p.sub:''} · ${p.level}`,promptHTML:`<span class="jp">${esc(p.ex)}</span>`,ask:blanks(p.ex)>1?'Which pattern fills all the blanks?':'Which pattern fits the blank?',
+  return{mode:'duel',keys:['p:'+p.id],cluster:p.cluster,meta:`${groupName(p.cluster)}${p.sub?' · '+p.sub:''} · ${p.level}`,promptHTML:`<span class="jp">${esc(p.ex)}</span>`,ask:blanks(p.ex)>1?'Which pattern fills all the blanks?':'Which pattern fits the blank?',
     opts,ans,dimOf:i=>dimBetween(opts[i].p,p),speak:plainFill(p.ex,p.ans||strip(p.pattern)),
     why:i=>whyPair(opts[i].p,p,`The sentence means: “${esc(p.en)}” So the blank has to express “${esc(p.meaning)}”.`),
     explain:(i,ok)=>`<p class="jp sent">${fillBlank(p.ex,p.ans||strip(p.pattern))}</p>${p.en?`<p class="en">${esc(p.en)}</p>`:''}${p.trap?`<p class="trap"><b>Trap</b> ${esc(p.trap)}</p>`:''}${diffTable(opts.map(o=>o.p))}`}}
@@ -211,7 +212,7 @@ function genSieve(target){const ps=(target?[target]:pool(false)).filter(p=>p.con
   const cand=shuffle(D.patterns.filter(x=>x.id!==t.id&&inCap(x.level)&&sig(x)!==sig(t)&&norm(x.pattern)!==norm(t.pattern)));
   const ds=[...cand.filter(x=>t.contrast.includes(x.id)),...cand.filter(x=>x.cluster===t.cluster),...cand].filter((x,i,a)=>a.indexOf(x)===i).slice(0,3);
   if(ds.length<2)return null;const opts=shuffle([t,...ds].map(opt)),ans=opts.findIndex(o=>o.id===t.id);
-  const cluesOf=x=>[['Cluster',x.cluster+(x.sub?' · '+x.sub:'')],['Connection',[...x.conn].map(cl).sort().join(' ｜ ')],['Main clause',x.main.map(m=>MAIN[m]||m).sort().join(', ')],['Polarity',POL[x.pol]||''],
+  const cluesOf=x=>[['Cluster',groupName(x.cluster)+(x.sub?' · '+x.sub:'')],['Connection',[...x.conn].map(cl).sort().join(' ｜ ')],['Main clause',x.main.map(m=>MAIN[m]||m).sort().join(', ')],['Polarity',POL[x.pol]||''],
     ['Formality',x.form?x.form+' '+FORM[x.form]:''],['Subject',x.subj],['Tense',x.tense],['Meaning',x.meaning]];
   const mine=cluesOf(t),others=ds.map(cluesOf),power=i=>mine[i][0]==='Meaning'?-1:others.filter(o=>o[i][1]!==mine[i][1]).length;
   const clues=mine.map((c,i)=>[c[0],c[1],i,power(i)]).filter(c=>c[1]).sort((x,y)=>y[3]-x[3]);
@@ -232,7 +233,7 @@ function genConnect(target){const ps=(target?[target]:pool(false)).filter(p=>p.c
   const all=uniq(D.patterns.flatMap(x=>x.conn)).filter(c=>!banned.has(c));
   const near=all.filter(c=>c.slice(0,2)===right.slice(0,2));const ds=uniq([...shuffle(near).slice(0,2),...shuffle(all)]).slice(0,3);if(ds.length<2)return null;
   const opts=shuffle([right,...ds]).map(c=>({id:c,label:cl(c)})),ans=opts.findIndex(o=>o.id===right);
-  return{mode:'connect',keys:['c:'+p.id,'p:'+p.id],cluster:p.cluster,meta:`${p.level} · ${p.cluster}`,dim:'connection',
+  return{mode:'connect',keys:['c:'+p.id,'p:'+p.id],cluster:p.cluster,meta:`${p.level} · ${groupName(p.cluster)}`,dim:'connection',
     promptHTML:`<span class="jp">＿＿ ${esc(p.pattern)}</span><span class="sub">${esc(p.meaning)}</span>`,ask:'Which form can attach directly before it?',opts,ans,
     why:i=>{const c=opts[i].id,takes=D.patterns.filter(x=>x.id!==p.id&&x.conn.includes(c)&&inCap(x.level)),eg=takes.find(x=>x.cluster===p.cluster)||takes[0];
       return`<p>${J(p.pattern)} (“${esc(p.meaning)}”) cannot follow <b>${esc(cl(c))}</b>. It attaches to: <b>${esc(p.conn.map(cl).join(' ｜ '))}</b>.</p>${eg?`<p>${esc(cl(c))} is what you would put before, for example, ${J(eg.pattern)} (“${esc(eg.meaning)}”).</p>`:''}${p.ex?`<p>See it in the example: <span class="jp">${fillBlank(p.ex,p.ans||strip(p.pattern))}</span></p>`:''}`},
@@ -370,8 +371,8 @@ function viewSort(mix){Q=null;const empty=()=>{if(!mix)$('#host').innerHTML=empt
     const place={};let sel=null,fin=false,fresh=true;
     const draw=()=>{const loose=cards.filter(p=>!place[p.id]);
       $('#host').innerHTML=`<div class="card ${fresh?'enter':''}" id="card">${qline('Tap a card, then its group')}<div class="chips">${loose.map(p=>`<button class="chip jp ${sel===p.id?'sel':''}" data-c="${esc(p.id)}">${esc(p.pattern)}</button>`).join('')||'<span class="mute">All placed.</span>'}</div>
-      <div class="buckets">${buckets.map(b=>`<div class="bucket ${sel?'hot':''}" data-b="${esc(b)}"><h4>${esc(b)}</h4><div class="chips">${cards.filter(p=>place[p.id]===b).map(p=>`<button class="chip jp ${fin?(lab(p)===b?'ok':'bad'):''}" data-c="${esc(p.id)}">${esc(p.pattern)}</button>`).join('')}</div></div>`).join('')}</div>
-      ${fin?`<div class="explain">${cards.filter(p=>place[p.id]!==lab(p)).map(p=>`<p class="why"><b class="jp">${esc(p.pattern)}</b> belongs in <b>${esc(lab(p))}</b>, not <b>${esc(place[p.id])}</b>. It means “${esc(p.meaning)}”.${p.nuance?' '+esc(p.nuance):''} Same group: ${cards.filter(c=>c.id!==p.id&&lab(c)===lab(p)).map(c=>J(c.pattern)+' ('+esc(c.meaning)+')').join(', ')||'no other card here'}.</p>`).join('')||'<p>All correct.</p>'}</div>`:''}
+      <div class="buckets">${buckets.map(b=>`<div class="bucket ${sel?'hot':''}" data-b="${esc(b)}"><h4>${esc(groupName(b))}</h4><div class="chips">${cards.filter(p=>place[p.id]===b).map(p=>`<button class="chip jp ${fin?(lab(p)===b?'ok':'bad'):''}" data-c="${esc(p.id)}">${esc(p.pattern)}</button>`).join('')}</div></div>`).join('')}</div>
+      ${fin?`<div class="explain">${cards.filter(p=>place[p.id]!==lab(p)).map(p=>`<p class="why"><b class="jp">${esc(p.pattern)}</b> belongs in <b>${esc(groupName(lab(p)))}</b>, not <b>${esc(groupName(place[p.id]))}</b>. It means “${esc(p.meaning)}”.${p.nuance?' '+esc(p.nuance):''} Same group: ${cards.filter(c=>c.id!==p.id&&lab(c)===lab(p)).map(c=>J(c.pattern)+' ('+esc(c.meaning)+')').join(', ')||'no other card here'}.</p>`).join('')||'<p>All correct.</p>'}</div>`:''}
       <div class="foot">${VERDICT}<div class="acts"><span class="grow"></span>${fin?'<button class="btn pri" id="nxt">Next <kbd>Space</kbd></button>':`<button class="btn pri" id="chk" ${loose.length?'disabled':''}>Check <kbd>Enter</kbd></button>`}</div></div></div>`;fresh=false;sessShow('sort');
       if(fin){const n=cards.filter(p=>place[p.id]===lab(p)).length;stamp(n===cards.length,false,n===cards.length?'':`${n} of ${cards.length} placed right`);reveal($('#host .explain'))}};
     const check=()=>{if(fin||cards.some(p=>!place[p.id]))return;fin=true;let n=0;for(const p of cards){const ok=place[p.id]===lab(p);if(ok)n++;record(['p:'+p.id],ok,{dim:'cluster',cluster:p.cluster})}
@@ -449,7 +450,7 @@ function viewExam(){Q=null;clearInterval(TM);
 /* Map filters, set in the same sheet as the level: cluster, formality, polarity, main clause, connection. */
 const MF={c:'',f:'',pl:'',m:'',n:''};
 const FM=()=>{const pres=k=>uniq(D.patterns.flatMap(p=>[].concat(k(p)))).filter(Boolean).sort();
-  return[['c','Meaning cluster',D.clusters.map(c=>[c,c])],['f','Formality',[1,2,3,4,5].map(f=>[String(f),FORM[f]])],['pl','Polarity',[['+','good outcome'],['-','bad outcome'],['0','neutral']]],
+  return[['c','Meaning cluster',D.clusters.map(c=>[c,groupName(c)])],['f','Formality',[1,2,3,4,5].map(f=>[String(f),FORM[f]])],['pl','Polarity',[['+','good outcome'],['-','bad outcome'],['0','neutral']]],
     ['m','Main clause',pres(p=>p.main).map(m=>[m,MAIN[m]||m])],['n','Connection',pres(p=>p.conn).map(c=>[c,cl(c).split(/\n| \(/)[0]])]]};
 let mapQ='';
 function viewMap(){Q=null;
@@ -457,7 +458,7 @@ function viewMap(){Q=null;
   const draw=()=>{mapQ=$('#fq').value;const q=norm(mapQ),{c,f,pl,m,n}=MF;
     const a=pool(false).filter(p=>(!q||norm(p.pattern+p.variants+p.meaning).includes(q))&&(!c||p.cluster===c)&&(!f||p.form==f)&&(!pl||p.pol===pl)&&(!m||p.main.includes(m))&&(!n||p.conn.includes(n)));
     const by={};a.forEach(p=>(by[p.cluster]=by[p.cluster]||[]).push(p));const cs=clusterMastery(S,a).sort((x,y)=>y.total-x.total),open=!!q||a.length<=40;
-    $('#grid').innerHTML=cs.map(k=>`<details class="cl" data-k="${esc(k.cluster)}" ${open?'open':''}><summary><span class="cn">${esc(k.cluster)}</span>${masteryRows.bar(k)}<span class="ct">${k.mastered}/${k.total}</span></summary><div class="pgrid"></div></details>`).join('')
+    $('#grid').innerHTML=cs.map(k=>`<details class="cl" data-k="${esc(k.cluster)}" ${open?'open':''}><summary><span class="cn">${esc(groupName(k.cluster))}</span>${masteryRows.bar(k)}<span class="ct">${k.mastered}/${k.total}</span></summary><div class="pgrid"></div></details>`).join('')
       +(cs.length?`<p class="mute small">The count is patterns right twice in a row, of all in the group. ${masteryRows.legend}</p>`:'<div class="empty">No patterns match.</div>');
     /* A group's cards are drawn when it opens: the whole map is over a thousand. */
     const fill=d=>{const g=d.querySelector('.pgrid');if(d.open&&!g.firstChild)g.innerHTML=by[d.dataset.k].map(pc).join('')};
