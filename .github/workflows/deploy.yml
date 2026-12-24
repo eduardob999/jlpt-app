@@ -89,9 +89,13 @@ jobs:
 
       - run: npm ci
 
-      # The Firebase web config is not a secret and is the fallback in
-      # src/firebaseConfig.example.ts, so the build needs no repository secrets.
+      # The Firebase web config is public. Everything but the API key has its
+      # fallback in src/firebaseConfig.example.ts; the key comes from the APIKEY
+      # repository secret, the same name kanji-app uses. A missing secret is an
+      # empty string, and the app then runs without sign-in.
       - run: npm run build
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.APIKEY }}
 
       # v5 pairs with deploy-pages@v5; it wraps upload-artifact@v7 internally.
       # Mixing an older artifact major with a newer deploy major does not work.
