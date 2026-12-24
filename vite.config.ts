@@ -63,11 +63,15 @@ function serviceWorkerManifest(): Plugin {
         return;
       }
       const precache = [...SHELL_ASSETS, ...listPdfjsAssets(root), ...bundledAssets].sort();
-      const version = createHash('sha256').update(precache.join('|')).digest('hex').slice(0, 12);
+      // Files under assets/ have their contents in their name. The rest get a hash of theirs, so a change to one of them is
+      // a new version too, and an update downloads only what changed.
+      const hashes = Object.fromEntries(precache.filter((p) => !p.startsWith('assets/') && existsSync(resolve(outDir, p)))
+        .map((p) => [p, createHash('sha256').update(readFileSync(resolve(outDir, p))).digest('hex').slice(0, 10)]));
+      const version = createHash('sha256').update(JSON.stringify([precache, hashes])).digest('hex').slice(0, 12);
       const source = readFileSync(swPath, 'utf8');
       const injected = source.replace(
         /const BUILD_MANIFEST = .*?; \/\/ __BUILD_MANIFEST__/,
-        `const BUILD_MANIFEST = ${JSON.stringify({ version, precache })};`,
+        `const BUILD_MANIFEST = ${JSON.stringify({ version, precache, hashes })};`,
       );
       if (injected === source) {
         this.warn('Could not find the BUILD_MANIFEST marker in service-worker.js.');
