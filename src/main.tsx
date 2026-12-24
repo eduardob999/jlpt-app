@@ -4,6 +4,8 @@ import { App } from './App';
 import { PreviewApp } from './preview/PreviewApp';
 import { UpdateBar } from './ui/UpdateBar';
 import { registerServiceWorker } from './pwa/registerServiceWorker';
+import { Crash } from './eco/Crash';
+import { watchFaults } from './eco/faults';
 import './eco/tokens.css';
 import './styles.css';
 import './look.css';
@@ -17,6 +19,7 @@ if (!container) throw new Error('No #root element found in index.html.');
  */
 const previewing = import.meta.env.DEV && window.location.hash.startsWith('#/preview');
 
-createRoot(container).render(<StrictMode>{previewing ? <PreviewApp /> : <><App /><UpdateBar /></>}</StrictMode>);
+watchFaults('jlpt');
+createRoot(container).render(<StrictMode><Crash>{previewing ? <PreviewApp /> : <><App /><UpdateBar /></>}</Crash></StrictMode>);
 
 registerServiceWorker();
