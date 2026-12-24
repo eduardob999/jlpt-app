@@ -24,7 +24,7 @@ export function TodayStrip({ account, onSignIn }: { account?: DojoAccount | unde
       </p>
       {account === 'out' && (
         <div className="tstrip__acct">
-          <span>Progress is kept on this phone.{onSignIn ? ' Signing in adds it to your account.' : ''}</span>
+          <span>Progress is kept on this device.{onSignIn ? ' Signing in adds it to your account.' : ''}</span>
           {onSignIn && (
             <button
               type="button"
