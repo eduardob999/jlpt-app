@@ -142,7 +142,7 @@ var MIXING=false,MS={n:0,c:0},mixLast='';
 function nextFrom(mode,gen){const r=retry[mode]||(retry[mode]=[]);r.forEach(x=>x.due--);const i=r.findIndex(x=>x.due<=0);if(i>=0)return r.splice(i,1)[0].q;return gen()}
 function mcq(q,host){Q=q;done=false;q.t0=Date.now();q.host=host;
   host.innerHTML=`<div class="card enter" id="card">${qline(q.meta)}<div class="prompt">${q.promptHTML}</div>${q.ask?`<p class="ask">${esc(q.ask)}</p>`:''}
-  <div class="opts ${q.opts.length>4?'two':''}">${q.opts.map((o,i)=>`<button class="opt" data-a="${i}"><span class="bub">${i+1}</span><span class="ol jp">${esc(o.label)}</span></button>`).join('')}</div>
+  <div class="opts ${q.opts.length>4?'two':''} ${q.opts.every(o=>[...o.label].length<=2)?'glyph':''}">${q.opts.map((o,i)=>`<button class="opt" data-a="${i}"><span class="bub">${i+1}</span><span class="ol jp">${esc(o.label)}</span></button>`).join('')}</div>
   <div class="explain" id="explain" hidden></div>
   <div class="foot">${VERDICT}<div class="acts">${q.noGuess?'':`<label class="gs"><input type="checkbox" id="gbox"> I'm guessing <kbd>G</kbd></label>`}
   ${q.speak?`<button class="btn" data-say="${esc(q.speak)}">Listen <kbd>R</kbd></button>`:''}${q.extraBtn||''}<span class="grow"></span><button class="btn" id="undo" hidden>Undo <kbd>U</kbd></button><button class="btn pri" id="nxt" hidden>Next <kbd>Space</kbd></button></div></div></div>`;

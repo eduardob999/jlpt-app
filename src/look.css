@@ -70,3 +70,7 @@ html .shell .bar { border-block-end: 0; }
   .shell .brand { position: fixed; inset: 16px auto auto 24px; z-index: calc(var(--eco-z-nav) + 1); }
   .shell :is(.main, .foot) { max-inline-size: 752px; }
 }
+
+/* One or two characters are told apart by their strokes, so they are drawn large. */
+.shell .dojo .glyph .opt { min-height: 68px; font-size: 2.25rem; line-height: 1.2; }
+.shell .dojo .card:has(.glyph) .prompt { font-size: 2rem; line-height: 1.3; }
