@@ -1,0 +1,72 @@
+/*
+ * The look shared with Nexo and Kanjiba, from 24 Dec 2026: one typeface, a paper ground, cards and answers without
+ * outlines, and the tabs as a rail beside the page at a computer. The app's own teal stays.
+ *
+ * A layer over styles.css and dojo.css on purpose: removing the import in main.tsx brings the old look back.
+ */
+@font-face { font-family: 'Instrument Sans'; font-weight: 400; font-display: swap; src: url('./fonts/instrument-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Sans'; font-weight: 500 650; font-display: swap; src: url('./fonts/instrument-sans-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Sans'; font-weight: 700 900; font-display: swap; src: url('./fonts/instrument-sans-latin-700-normal.woff2') format('woff2'); }
+
+:root:root {
+  --eco-bg: #f4f2ed; --eco-surface: #fefdfb; --eco-inset: #ece9e1; --eco-line: #dcd9d1; --eco-muted: #56636f; --eco-ink-2: #40505f;
+  --eco-r-xs: 12px; --eco-r-sm: 16px; --eco-r-md: 24px; --eco-tracking-kicker: 0; --eco-fs-kicker: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:root:not([data-theme='light']) { --eco-bg: #0f161d; --eco-surface: #18222c; --eco-inset: #22303c; --eco-line: #303e4a; --eco-muted: #97a6b3; --eco-ink-2: #b9c3cc; --eco-on-brand: #0f161d; }
+}
+:root:root[data-theme='dark'] { --eco-bg: #0f161d; --eco-surface: #18222c; --eco-inset: #22303c; --eco-line: #303e4a; --eco-muted: #97a6b3; --eco-ink-2: #b9c3cc; --eco-on-brand: #0f161d; }
+
+html body { font-family: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, var(--eco-font-ja); }
+html .shell .bar { border-block-end: 0; }
+.shell .brand { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
+.shell .today { background: var(--eco-surface); font-variant-numeric: tabular-nums; }
+.shell .tabbar { background: color-mix(in srgb, var(--eco-bg) 94%, transparent); backdrop-filter: blur(12px); }
+.shell .tabbar a { font-size: 13px; }
+.shell .tabbar a[aria-current='page'] { color: var(--eco-ink); }
+.shell .tabbar a[aria-current='page'] svg { background: var(--eco-brand); color: var(--eco-on-brand); }
+.shell :is(.kicker, .label, .pages dt) { text-transform: none; }
+
+.shell :is(.card, .panel, .tiles) { border-color: transparent; }
+.shell :is(.card--focus, .result) { border-inline-start: 0; }
+.shell .btn:not(.btn--primary, .pri, .quiet) { background: var(--eco-inset); border-color: transparent; color: var(--eco-ink); }
+.shell .btn.quiet { background: none; }
+.shell :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea) { background: var(--eco-inset); border-color: transparent; }
+.shell input:focus { border-color: var(--eco-brand); }
+.shell .level { border-block-start: 0; }
+/* Rows that belong together are one card with lines between them. */
+.shell :is(.list, .mlist) { gap: 0; border-radius: var(--eco-r-md); background: var(--eco-surface); overflow: hidden; }
+.shell :is(.row-btn, .mrow) { border: 0; border-radius: 0; background: none; padding-inline: 16px; }
+.shell :is(.list, .mlist) li + li > :first-child { border-block-start: 1px solid var(--eco-line); }
+
+/* The Dojo. */
+.shell .dojo .filters :is(input, select), .shell .dojo .tool { background: var(--eco-surface); border-color: transparent; }
+.shell .dojo .opt { min-height: 54px; border-width: 2px; border-color: transparent; border-radius: 18px; background: var(--eco-inset); }
+.shell .dojo .opt.ok { border-color: var(--ok); background: var(--okbg); }
+.shell .dojo .opt.bad { border-color: var(--bad); background: var(--badbg); }
+.shell .dojo .opt:not(.ok, .bad) .bub { border-width: 0; background: var(--eco-surface); }
+.shell .dojo .chip:not(.on, .ok, .bad, [aria-pressed='true']) { border-color: transparent; background: var(--eco-inset); }
+.shell .dojo .vtile { border-width: 2px; border-color: transparent; border-radius: 16px; background: var(--eco-inset); }
+.shell .dojo .vtile[aria-current] { border-color: var(--brand); background: var(--accent-wash); }
+.shell .dojo .cl { border-color: transparent; border-radius: 16px; }
+.shell .dojo .whybox { border-inline-start: 0; border-radius: 16px; }
+.shell .dojo .bucket { border-radius: 16px; }
+.shell .dojo .acts.big { letter-spacing: normal; }
+.shell .dojo .pcard { border-block-color: transparent; border-inline-end-color: transparent; background: var(--eco-inset); }
+@media (hover: hover) {
+  .shell .dojo .opt:hover:not(:disabled, .ok, .bad), .shell .dojo .vtile:hover { border-color: var(--brand); }
+  .shell .row-btn:hover, .shell .dojo button.mrow:hover { background: color-mix(in srgb, var(--eco-inset) 50%, transparent); }
+}
+
+/* A computer is wide: the tabs stand beside the page. */
+@media (min-width: 1000px) {
+  .shell { padding-inline-start: 216px; }
+  html .shell .bar { z-index: calc(var(--eco-z-nav) + 1); background: none; backdrop-filter: none; pointer-events: none; }
+  .shell .bar > * { pointer-events: auto; }
+  .shell .tabbar { inset: 0 auto 0 0; transform: none; inline-size: 216px; block-size: auto; flex-direction: column; align-items: stretch; gap: 2px; padding: 76px 12px 16px; background: var(--eco-surface); backdrop-filter: none; }
+  .shell .tabbar a { justify-content: flex-start; gap: 12px; padding-inline: 12px; border-radius: 14px; font-size: 15px; flex: none; }
+  .shell .tabbar a[aria-current='page'] { background: var(--eco-inset); }
+  .shell .tabbar a[aria-current='page'] svg { background: none; color: var(--eco-brand-ink); }
+  .shell .brand { position: fixed; inset: 16px auto auto 24px; z-index: calc(var(--eco-z-nav) + 1); }
+  .shell :is(.main, .foot) { max-inline-size: 752px; }
+}
