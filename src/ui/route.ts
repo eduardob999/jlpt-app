@@ -48,10 +48,7 @@ export function dojoArg(hash: string): string | null {
 export function useRoute(): Route {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash));
   useEffect(() => {
-    const on = () => {
-      setRoute(parseRoute(window.location.hash));
-      window.scrollTo(0, 0);
-    };
+    const on = () => setRoute(parseRoute(window.location.hash));
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);

@@ -17,10 +17,12 @@ import { Book } from './ui/Book';
 import { Session, newDraft } from './ui/Session';
 import { useNow } from './ui/bits';
 import { useRoute, go } from './ui/route';
+import { useScreenMove } from './ui/screenMove';
 import { DojoScreen } from './ui/dojo/DojoScreen';
 
 export function App() {
   const route = useRoute();
+  useScreenMove(route.name === 'book' ? `books.${route.id}` : route.name === 'session' ? 'today.session' : route.name);
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
