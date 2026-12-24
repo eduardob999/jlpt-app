@@ -12,6 +12,7 @@ import { drawWeak, missedToday, weakPool, weakSpots } from '../../domain/dojoWea
 import { DOJO_MERGED_EVENT, clearCustomDataset, dojoPlan, dojoSyncStatus, loadCustomDataset, loadDojoState, saveCustomDataset, saveDojoState, setDojoLabels } from '../../storage/dojo';
 import { countProgress, mergeStates, parseProgress } from '../../domain/dojoMerge';
 import { ECO_APPS } from '../../eco/contract';
+import { nextStudyStep } from '../../eco/nextStep';
 import { CREDITS, DRILLS, SKELETON, dojoArg, dojoView, isDojoHash, viewSheet } from './shell';
 import { bars, heatmap, masteryRows, tiles } from './charts';
 
@@ -505,11 +506,11 @@ function missRow({key,n}){const i=key.indexOf(':'),k=key.slice(0,i),id=key.slice
 let LAST='mix';
 function viewToday(){Q=null;RECAP=false;const now=Date.now(),g=dojoToday(S,dojoPlan(),now),d=S.day.d===today()?S.day:{},n=d.n||0,c=d.c||0,ms=missedToday(S,today()),st=dojoStreak(S,now),met=g.target>0&&g.done>=g.target;
   const claim=met?'Done for today':g.target===0?'Rest day':g.done?`${g.target-g.done} to go today`:`${g.target} questions today`;
-  const more=ms.slice(6);
+  const more=ms.slice(6),next=nextStudyStep(met,dojoPlan(),now);
   main.innerHTML=`<div class="recap ${met?'met':''}"><div class="vh"><h1>${claim}</h1><p>${g.target>0?`${g.done} of ${g.target} questions answered.`:`${g.done} answered. No target today.`}${met&&g.done>g.target?' Extra answers count.':''}</p></div>
    <div class="rail" aria-hidden="true"><i style="width:${g.target?Math.min(100,100*g.done/g.target):100}%"></i></div>
    ${tiles([['Right',c],['Missed',n-c],['Accuracy',n?Math.round(100*c/n)+'%':'–'],['Streak',`${st} day${st===1?'':'s'}`]])}
-   <div class="acts big">${met&&ms.length?'<a class="btn pri" href="#/d/again">Drill these now</a>':''}<a class="btn ${met&&ms.length?'':'pri'}" href="#/d/${LAST}">${n?'Keep going':'Start'}</a>${!met&&ms.length?'<a class="btn" href="#/d/again">Drill today\'s misses</a>':''}</div>
+   ${next?`<div class="acts big"><a class="btn pri" href="${next.href}">${next.label}</a></div>`:''}<div class="acts big">${met&&ms.length?`<a class="btn ${next?'':'pri'}" href="#/d/again">Drill these now</a>`:''}<a class="btn ${next||(met&&ms.length)?'':'pri'}" href="#/d/${LAST}">${n?'Keep going':'Start'}</a>${!met&&ms.length?'<a class="btn" href="#/d/again">Drill today\'s misses</a>':''}</div>
    ${ms.length?`<h2>Missed today</h2><ul class="mlist">${ms.slice(0,6).map(missRow).join('')}</ul>${more.length?`<details class="more"><summary>${more.length} more</summary><ul class="mlist">${more.map(missRow).join('')}</ul></details>`:''}`:n-c>0?'':n?'<p class="rule">Nothing missed today.</p>':''}
    <div class="acts"><a class="btn quiet" href="${ECO_APPS.nexo.base}">← Back to Nexo</a><span class="grow"></span><a class="btn quiet" href="#/d/stats">Stats</a></div></div>`}
 

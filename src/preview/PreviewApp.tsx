@@ -53,6 +53,7 @@ export const SCREENS = [
   'dojo-panic',
   'dojo-weak',
   'dojo-today',
+  'dojo-next',
   'dojo-stats',
   'dojo-start',
   'dojo-right',
@@ -72,6 +73,7 @@ function draftAt(book: JlptBook, step: Step, extra: Partial<SessionDraft> = {}):
 /** Screens that need more than their first render: the view, and what is tapped to get there. */
 const SCRIPTED: Record<string, { view: string; run: (tap: (sel: string) => Promise<boolean>) => Promise<void> }> = {
   'dojo-start': { view: 'today', run: async () => {} },
+  'dojo-next': { view: 'today', run: async () => {} },
   'dojo-right': { view: 'duel', run: (tap) => answerUntil(tap, true) },
   'dojo-wrong': { view: 'duel', run: (tap) => answerUntil(tap, false) },
   'dojo-star-done': {
@@ -106,6 +108,7 @@ function DojoPreview({ name }: { name: string }) {
     Math.random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     void import('../data/dojo-dataset.md?raw').then(({ default: text }) => {
       const ps = buildDataset(text).patterns.filter((p) => p.level !== 'N1' && p.full);
+      if (name === 'dojo-next') setDojoPlan({ ...fixturePlan(), day: tokyoDay(Date.now()), apps: { ...fixturePlan().apps, kanjiba: { minutes: 15, maxItems: 90, maxNew: 0, slot: null, focus: null, note: '' } } });
       saveDojoState(fixtureDojo(ps, name === 'dojo-start' ? 0 : name === 'dojo-weak' ? 21 : 45));
       setReady(true);
     });
