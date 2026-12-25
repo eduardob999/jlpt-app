@@ -99,7 +99,7 @@ flex:1;min-width:0;line-height:1.55;padding-block-end:calc(var(--foot) + 16px);o
 .dojo .btn.quiet{background:none;border-color:transparent;color:var(--brand-ink);padding-inline:8px}
 .dojo .acts.big{flex-wrap:nowrap}
 .dojo .acts.big .btn{flex:1;min-height:48px}
-.dojo kbd{font:12px var(--eco-font-mono);border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.7}
+.dojo kbd{font:12px var(--eco-font-mono);border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.95}
 .dojo .gs{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;color:var(--mute);cursor:pointer}
 .dojo input[type=checkbox]{width:20px;height:20px;min-block-size:0;accent-color:var(--brand)}
 .dojo .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
