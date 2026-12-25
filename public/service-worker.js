@@ -73,32 +73,40 @@ async function alreadyHere(url, hash) {
   return old && (!hash || old.headers.get(HASH_HEADER) === hash) ? old : null;
 }
 
+/** The PDF reader: about 200 files and most of the download. The app opens without it, so it does not hold the install up. */
+const isLate = (path) => path.startsWith('pdfjs/') || /^assets\/pdf[-.]/.test(path);
+
+/** Store the files that are not in this version's cache yet: from an earlier version when unchanged, otherwise downloaded. */
+async function fill(paths, { download = true } = {}) {
+  const cache = await caches.open(CACHE_NAME);
+  // One at a time rather than with addAll: a single missing file would otherwise abort the whole install and leave the app
+  // with no worker at all, which is worse than an incomplete cache. `cache.add` would store the response as it arrived,
+  // headers and all; see `forCache` for why that is not safe.
+  const results = await Promise.allSettled(
+    paths.map(async (path) => {
+      const url = scoped(path);
+      if (await cache.match(url)) return;
+      const hash = BUILD_MANIFEST.hashes[path];
+      const kept = await alreadyHere(url, hash);
+      if (kept) { await cache.put(url, kept); return; }
+      if (!download) return;
+      const response = await fetch(new Request(url, { cache: 'reload' }));
+      if (!response.ok) throw new Error(`${response.status} for ${path}`);
+      await cache.put(url, await forCache(response, hash));
+    }),
+  );
+  const failed = results.filter((result) => result.status === 'rejected');
+  if (failed.length > 0) console.warn(`[sw] ${failed.length} file(s) could not be stored.`, failed);
+}
+
+let filling = null;
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
-      const cache = await caches.open(CACHE_NAME);
-
-      // Added one at a time rather than with addAll: a single missing file
-      // would otherwise abort the whole install and leave the app with no
-      // worker at all, which is worse than an incomplete cache.
-      // `cache.add` would store the response as it arrived, headers and all;
-      // see `forCache` for why that is not safe.
-      const results = await Promise.allSettled(
-        BUILD_MANIFEST.precache.map(async (path) => {
-          const url = scoped(path);
-          const hash = BUILD_MANIFEST.hashes[path];
-          const kept = await alreadyHere(url, hash);
-          if (kept) { await cache.put(url, kept); return; }
-          const response = await fetch(new Request(url, { cache: 'reload' }));
-          if (!response.ok) throw new Error(`${response.status} for ${path}`);
-          await cache.put(url, await forCache(response, hash));
-        }),
-      );
-
-      const failed = results.filter((result) => result.status === 'rejected');
-      if (failed.length > 0) {
-        console.warn(`[sw] ${failed.length} shell asset(s) failed to precache.`, failed);
-      }
+      await fill(BUILD_MANIFEST.precache.filter((path) => !isLate(path)));
+      // What an earlier version already had is copied now, before that version's cache can be removed.
+      await fill(BUILD_MANIFEST.precache.filter(isLate), { download: false });
 
       // Deliberately *not* skipWaiting() here.
       //
@@ -217,5 +225,10 @@ async function store(key, response) {
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
     void self.skipWaiting();
+  }
+  // Sent by the page each time it opens: the PDF reader after a first visit, and anything that failed to download before.
+  if (event.data?.type === 'FILL') {
+    filling ??= fill(BUILD_MANIFEST.precache).finally(() => { filling = null; });
+    event.waitUntil(filling);
   }
 });

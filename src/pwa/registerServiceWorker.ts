@@ -54,6 +54,10 @@ export function registerServiceWorker(): void {
       .then((registration) => {
         console.info('[pwa] Service worker registered for', registration.scope);
 
+        // The app opens offline as soon as the worker is active. The PDF reader's files follow in the background, together
+        // with any file that failed to download on an earlier visit.
+        void navigator.serviceWorker.ready.then((ready) => ready.active?.postMessage({ type: 'FILL' }));
+
         // Already waiting: the update installed on a previous visit, or before
         // this listener existed.
         if (registration.waiting && navigator.serviceWorker.controller) {
