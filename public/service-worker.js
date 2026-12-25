@@ -56,6 +56,11 @@ async function forCache(response, hash) {
   return new Response(await response.blob(), { status: 200, statusText: 'OK', headers });
 }
 
+/** This version's copy first, then one an earlier version left. */
+async function stored(request) {
+  return (await (await caches.open(CACHE_NAME)).match(request)) ?? caches.match(request);
+}
+
 /** Which contents a stored copy holds, for files whose name does not say. */
 const HASH_HEADER = 'X-Content-Hash';
 
@@ -112,12 +117,11 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
+      // The two versions before this one stay (keys() gives the oldest first): a page still open from one of them loads its
+      // later screens by their old names, and those are gone from the site after a release.
       const names = await caches.keys();
-      await Promise.all(
-        names
-          .filter((name) => name.startsWith('jlpt-shell-') && name !== CACHE_NAME)
-          .map((name) => caches.delete(name)),
-      );
+      const old = names.filter((name) => name.startsWith('jlpt-shell-') && name !== CACHE_NAME);
+      await Promise.all(old.slice(0, -2).map((name) => caches.delete(name)));
 
       await self.clients.claim();
     })(),
@@ -166,7 +170,7 @@ async function handleNavigation(event) {
 
     return response;
   } catch {
-    const cached = (await caches.match(INDEX_URL)) ?? (await caches.match(request));
+    const cached = (await stored(INDEX_URL)) ?? (await stored(request));
 
     if (cached) return cached;
 
@@ -183,13 +187,12 @@ async function handleNavigation(event) {
  * Cache-first for static assets.
  *
  * Vite fingerprints the bundle filenames, so a cached asset URL can never be
- * stale, a new build produces new URLs, and the old cache is dropped whole on
- * activate.
+ * stale, and a new build produces new URLs.
  */
 async function handleAsset(event) {
   const request = event.request;
 
-  const cached = await caches.match(request);
+  const cached = await stored(request);
   if (cached) return cached;
 
   // A miss falls through to the network, and a network failure propagates as it
